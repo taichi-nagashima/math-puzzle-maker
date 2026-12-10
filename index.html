@@ -1148,7 +1148,7 @@
       ];
       let stepIdx = 0;
 
-      let cardsHtml = `<div id="loadingBanner" class="status-banner">⏳ ${steps[0]}</div><div id="keyStatus" class="key-status">💭 みほさんのGeminiで考え中…</div>`;
+      let cardsHtml = `<div id="loadingBanner" class="status-banner">⏳ ${steps[0]}</div><div id="keyStatus" class="key-status">💭 みほさんのGeminiで考え中…</div><div class="key-status">生成中は画面を閉じずにお待ちください</div>`;
       for (let i = 0; i < count; i++) {
         cardsHtml += `
           <div class="skeleton-card">
@@ -1207,12 +1207,30 @@
         } catch (err) {
           lastError = err;
           if (err.code === "QUOTA") throw err;
-          const isTransient = /currently experiencing high demand|high demand|overloaded|model is overloaded|503|429|temporarily|try again later|service unavailable|resource exhausted|quota exceeded|rate limit|too many requests|internal error|bad gateway|gateway timeout/i.test(err.message || "");
+          const isTransient = /currently experiencing high demand|high demand|overloaded|model is overloaded|503|429|temporarily|try again later|service unavailable|resource exhausted|quota exceeded|rate limit|too many requests|internal error|bad gateway|gateway timeout|load failed|failed to fetch|networkerror|the operation was aborted/i.test(err.message || "");
           if (!isTransient || attempt === 4) throw err;
         }
       }
       throw lastError;
     }
+
+    let wakeLockSentinel = null;
+    async function acquireWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+        }
+      } catch (e) { /* 非対応・拒否時は無視 */ }
+    }
+    function releaseWakeLock() {
+      try { if (wakeLockSentinel) wakeLockSentinel.release(); } catch (e) {}
+      wakeLockSentinel = null;
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && document.getElementById("loadingSection")) {
+        acquireWakeLock();
+      }
+    });
 
     async function generateProblems() {
       const btn = document.getElementById("generateBtn");
@@ -1232,6 +1250,7 @@
       const effectiveCustomNote = [formatInstruction, customNote].filter(Boolean).join(" ");
 
       btn.disabled = true;
+      acquireWakeLock();
       btn.textContent = count >= 10 ? "ひらめき問題を考案＆検算中...（10問は1〜2分ほどかかる場合があります）" : "ひらめき問題を考案＆検算中...（1〜2分かかる場合があります）";
       renderLoadingSkeleton(count);
 
@@ -1276,6 +1295,7 @@
           </div>
         `;
       } finally {
+        releaseWakeLock();
         btn.disabled = false;
         updateGenerateBtnLabel();
       }

@@ -639,10 +639,11 @@
     #printSheet { display: none; }
     @page { size: 182mm 257mm; margin: 10mm; }
     @media print {
-      .container, .toast { display: none !important; }
-      body { background: #fff !important; }
+      .container, .toast, .pdf-ready { display: none !important; }
+      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
       #printSheet { display: block; }
-      #printSheet .pdf-page { page-break-after: always; zoom: 0.94; }
+      #printSheet .pdf-page { page-break-after: always; break-after: page; zoom: 0.89; }
+      #printSheet .pdf-page:last-child { page-break-after: auto; break-after: auto; }
     }
     #printSheet, #pdfSheet {
       color: #000;
@@ -738,6 +739,51 @@
         font-size: 12px;
         line-height: 1.5;
       }
+  
+    /* スマホ見やすさ改善（2026-12-19）: 項目はそのまま、文字・余白・タップ領域を整理 */
+    @media screen and (max-width: 640px) {
+      body { padding: 16px 12px 72px; font-size: 16px; line-height: 1.65; }
+      header { text-align: left; margin-bottom: 16px; }
+      header h1 { font-size: 1.3rem; line-height: 1.35; }
+      header p { font-size: 0.9rem; }
+      .panel { padding: 18px 16px; border-radius: 16px; }
+      .form-group { margin-bottom: 20px; }
+      label { font-size: 1rem; margin-bottom: 2px; }
+      .field-hint { font-size: 0.85rem; }
+      select, input[type="text"] { font-size: 16px; padding: 13px 12px; border-radius: 10px; min-height: 50px; }
+      .segment-btn { min-height: 52px; font-size: 0.92rem; padding: 10px 4px; }
+      .segment-btn span.rec { font-size: 0.72rem; }
+      .chip-btn { padding: 9px 13px; font-size: 0.85rem; min-height: 40px; }
+      .btn-main { padding: 17px; font-size: 1.05rem; border-radius: 12px; min-height: 56px; }
+      .btn-sub { padding: 11px 14px; font-size: 0.9rem; min-height: 44px; }
+      .problem-card { padding: 18px 16px; border-radius: 16px; }
+      .problem-title { font-size: 1.15rem; line-height: 1.45; }
+      .question-box { font-size: 1.02rem; line-height: 1.75; padding: 14px; }
+      .hint-wrapper { flex-direction: column; font-size: 0.95rem; }
+      .answer-content { font-size: 0.98rem; line-height: 1.75; }
+      summary { padding: 6px 0; font-size: 0.95rem; }
+      .btn-copy-adopt { padding: 15px; min-height: 54px; }
+      .copy-group, .card-actions-secondary { flex-direction: column; align-items: stretch; }
+      .copy-group .btn-sub, .card-actions-secondary .btn-sub { justify-content: center; width: 100%; }
+      .results-toolbar { flex-wrap: wrap; gap: 8px; font-size: 0.9rem; }
+      .print-bar { gap: 10px; }
+      .print-bar .btn-sub { flex: 1 1 30%; justify-content: center; }
+      .btn-print { width: 100%; margin-left: 0; padding: 15px; font-size: 1rem; min-height: 54px; border-radius: 12px; }
+      .pdf-check { font-size: 0.9rem; padding: 8px 0; }
+      .pdf-check input { width: 20px; height: 20px; }
+      .ng-tag button { width: 32px; height: 32px; }
+      .add-ng-row { flex-direction: column; }
+      .add-ng-row .btn-sub { justify-content: center; }
+    }
+
+    @media screen and (max-width: 640px) {
+      .print-bar > span { width: 100%; font-weight: 700; }
+      .toast { max-width: calc(100vw - 24px); border-radius: 14px; text-align: center; }
+      .hint-toggle-label { font-size: 0.9rem; padding: 6px 0; }
+      .hint-toggle-label input { width: 20px; height: 20px; }
+    }
+    .ps-exp { font-size: 13.5px; line-height: 1.7; color: #222; margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; }
+    .ps-ans-item { flex: 0 0 auto; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; padding-bottom: 14px; border-bottom: 1px dashed #cbd5e1; }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -836,6 +882,7 @@
         <button type="button" class="btn-sub" onclick="toggleAllPdfSelect(true)">すべて選択</button>
         <button type="button" class="btn-sub" onclick="toggleAllPdfSelect(false)">すべて解除</button>
         <button type="button" class="btn-sub" onclick="clearAllResults()">結果をすべて消す</button>
+        <label class="pdf-check"><input type="checkbox" id="pdfIncludeAnswers"> 解答ページも入れる</label>
         <button type="button" class="btn-print" id="btnMakePdf" onclick="printSelectedProblems()">🖨 選択した問題をPDFにする</button>
       </div>
     </div>
@@ -1631,15 +1678,17 @@ return `<div class="ps-item"><div class="ps-line"><span class="ps-num">(${i + 1}
 + `</div>`;
 }
 
-function answersFootHtml(pageItems) {
-const parts = pageItems.map((it, i) => `(${i + 1}) ${escapeHtml(stripAnswerPrefix(it.answer))}`);
+function answersFootHtml(pageItems, startIdx) {
+startIdx = startIdx || 0;
+const parts = pageItems.map((it, i) => `(${startIdx + i + 1}) ${escapeHtml(stripAnswerPrefix(it.answer))}`);
 return `<div class="ps-answers-foot">${parts.join("　")}</div>`;
 }
 
-function pageHtml(pageItems) {
+function pageHtml(pageItems, startIdx) {
+startIdx = startIdx || 0;
 return sheetHeadHtml()
-+ `<div class="ps-items">` + pageItems.map((it, i) => problemHtml(it, i)).join("") + `</div>`
-+ answersFootHtml(pageItems);
++ `<div class="ps-items">` + pageItems.map((it, i) => problemHtml(it, startIdx + i)).join("") + `</div>`
++ answersFootHtml(pageItems, startIdx);
 }
 
 // B5シート（182×257mm = 688×972px @96dpi）のレイアウト定数
@@ -1677,15 +1726,34 @@ if (cur.length) pages.push(cur);
 return pages;
 }
 
+function answerPageHtml(pageItems, startIdx) {
+const rows = pageItems.map((it, i) => `<div class="ps-ans-item"><div class="ps-line"><span class="ps-num">(${startIdx + i + 1})</span><span class="ps-qtext">答え：${escapeHtml(stripAnswerPrefix(it.answer))}</span></div>`
++ (it.explanation ? `<div class="ps-exp">${escapeHtml(it.explanation)}</div>` : "")
++ `</div>`).join("");
+return `<div class="ps-head"><div class="ps-title">解答・解説</div></div><div class="ps-items">${rows}</div>`;
+}
 function buildPageEls(host, items) {
 const pages = paginateItems(host, items);
-return pages.map(pageItems => {
+let qOffset = 0;
+const els = pages.map(pageItems => {
 const page = document.createElement("div");
 page.className = "pdf-page";
-page.innerHTML = pageHtml(pageItems);
+page.innerHTML = pageHtml(pageItems, qOffset);
+qOffset += pageItems.length;
 host.appendChild(page);
 return page;
 });
+const ansCheck = document.getElementById("pdfIncludeAnswers");
+if (ansCheck && ansCheck.checked) {
+for (let i = 0; i < items.length; i += 2) {
+const page = document.createElement("div");
+page.className = "pdf-page";
+page.innerHTML = answerPageHtml(items.slice(i, i + 2), i);
+host.appendChild(page);
+els.push(page);
+}
+}
+return els;
 }
 
 function printViaBrowser(items) {
@@ -1695,12 +1763,23 @@ const pages = paginateItems(measureHost, items);
 measureHost.innerHTML = "";
 const host = document.getElementById("printSheet");
 host.innerHTML = "";
+let qOffset2 = 0;
 pages.forEach(pageItems => {
 const page = document.createElement("div");
 page.className = "pdf-page";
-page.innerHTML = pageHtml(pageItems);
+page.innerHTML = pageHtml(pageItems, qOffset2);
+qOffset2 += pageItems.length;
 host.appendChild(page);
 });
+const ansCheck2 = document.getElementById("pdfIncludeAnswers");
+if (ansCheck2 && ansCheck2.checked) {
+for (let i = 0; i < items.length; i += 2) {
+const page = document.createElement("div");
+page.className = "pdf-page";
+page.innerHTML = answerPageHtml(items.slice(i, i + 2), i);
+host.appendChild(page);
+}
+}
 showToast("印刷画面が開きます。「PDFとして保存」を選んでください");
 setTimeout(() => window.print(), 150);
 }
@@ -1726,6 +1805,7 @@ for (let i = 0; i < pageEls.length; i++) {
 const canvas = await html2canvas(pageEls[i], { scale: 2, backgroundColor: "#ffffff", logging: false});
 if (i > 0) pdf.addPage([182, 257], "portrait");
 pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 182, 257);
+canvas.width = 0; canvas.height = 0;
 }
 const blob = pdf.output("blob");
 const file = new File([blob], "計算力チェック.pdf", { type: "application/pdf"});

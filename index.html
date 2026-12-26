@@ -1,1859 +1,1860 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>プリント裏の「ひらめき数学」メーカー</title>
-  <meta name="theme-color" content="#2563eb">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="ひらめき数学">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="manifest" href="manifest.json">
-  <style>
-    :root {
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-light: #eff6ff;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #1e293b;
-      --subtext: #64748b;
-      --border: #e2e8f0;
-      --accent: #f59e0b;
-      --success: #059669;
-      --success-bg: #ecfdf5;
-      --success-border: #a7f3d0;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 24px 16px 80px;
-    }
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-    }
-    header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-    header h1 {
-      font-size: 1.5rem;
-      margin: 0 0 6px;
-      color: var(--primary);
-      letter-spacing: -0.02em;
-    }
-    header p {
-      font-size: 0.92rem;
-      color: var(--subtext);
-      margin: 0;
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-    }
-    .form-group {
-      margin-bottom: 18px;
-    }
-    .label-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 6px;
-    }
-    label {
-      display: block;
-      font-weight: 700;
-      font-size: 0.92rem;
-      color: var(--text);
-    }
-    .field-hint {
-      font-size: 0.8rem;
-      color: var(--subtext);
-      margin-top: 5px;
-    }
-    select, input[type="text"] {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background: #fff;
-      color: var(--text);
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    select:focus, input[type="text"]:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1.8fr 1.2fr;
-      gap: 16px;
-      align-items: start;
-    }
-    @media (max-width: 640px) {
-      .row {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-      .panel {
-        padding: 16px;
-      }
-    }
-
-    /* セグメントボタン（問題数選択） */
-    .segment-group {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .segment-btn {
-      border: none;
-      background: transparent;
-      padding: 8px 4px;
-      border-radius: 7px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--subtext);
-      cursor: pointer;
-      transition: all 0.15s;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      line-height: 1.2;
-    }
-    .segment-btn span.rec {
-      font-size: 0.65rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin-top: 2px;
-    }
-    .segment-btn.active {
-      background: #fff;
-      color: var(--primary);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    }
-
-    /* クイック要望チップ */
-    .quick-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-      align-items: center;
-    }
-    .quick-chips-label {
-      font-size: 0.78rem;
-      color: var(--subtext);
-      margin-right: 2px;
-    }
-    .chip-btn {
-      background: #f8fafc;
-      border: 1px dashed #cbd5e1;
-      color: #475569;
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .chip-btn:hover {
-      background: var(--primary-light);
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    /* メイン生成ボタン */
-    .btn-main {
-      width: 100%;
-      padding: 15px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 1.02rem;
-      font-weight: 700;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.05s;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn-main:hover { background: var(--primary-hover); }
-    .btn-main:active { transform: translateY(1px); }
-    .btn-main:disabled {
-      background: #94a3b8;
-      cursor: not-allowed;
-    }
-
-    /* 除外リスト */
-    .ng-section {
-      margin-top: 16px;
-      font-size: 0.85rem;
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-    }
-    .ng-section details {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 10px;
-      margin-bottom: 0;
-    }
-    .ng-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 8px 0 6px;
-    }
-    .ng-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .ng-tag {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      padding: 4px 6px 4px 12px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.8rem;
-      color: var(--text);
-    }
-    .ng-tag button {
-      border: none;
-      background: transparent;
-      color: #94a3b8;
-      cursor: pointer;
-      font-weight: bold;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.9rem;
-      transition: background 0.15s, color 0.15s;
-    }
-    .ng-tag button:hover {
-      background: #fee2e2;
-      color: var(--danger);
-    }
-    .add-ng-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .btn-sub {
-      padding: 8px 14px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-      white-space: nowrap;
-      transition: all 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .btn-sub:hover { background: #f1f5f9; }
-    .btn-text-danger {
-      background: none;
-      border: none;
-      color: var(--subtext);
-      font-size: 0.78rem;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 4px;
-    }
-    .btn-text-danger:hover { color: var(--danger); }
-
-    /* 結果ツールバー */
-    .results-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding: 0 4px;
-      font-size: 0.85rem;
-      color: var(--subtext);
-    }
-
-    /* 問題カード */
-    .problem-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-      transition: border-color 0.2s;
-    }
-    .problem-card.adopted {
-      border-color: var(--success-border);
-      background: #fcfffe;
-    }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .badge {
-      display: inline-block;
-      background: #dbeafe;
-      color: #1e40af;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-    .edit-guide {
-      font-size: 0.76rem;
-      color: var(--subtext);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .problem-title {
-      font-size: 1.12rem;
-      font-weight: 700;
-      margin: 0 0 12px;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-    .editable:hover {
-      background: #f8fafc;
-      outline: 1px dashed #cbd5e1;
-    }
-    .editable:focus {
-      background: #fff;
-      outline: 2px solid var(--primary);
-    }
-    .question-box {
-      background: #f8fafc;
-      border-left: 4px solid var(--primary);
-      padding: 14px 16px;
-      border-radius: 6px;
-      white-space: pre-wrap;
-      margin-bottom: 12px;
-      font-size: 0.96rem;
-    }
-    .hint-wrapper {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      color: #b45309;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
-    }
-    .hint-wrapper.excluded {
-      opacity: 0.5;
-      background: #f8fafc;
-      border-color: var(--border);
-      color: var(--subtext);
-      text-decoration: line-through;
-    }
-    .hint-text {
-      flex: 1;
-      padding: 1px 4px;
-      border-radius: 4px;
-    }
-    .hint-toggle-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #92400e;
-      cursor: pointer;
-      white-space: nowrap;
-      user-select: none;
-    }
-    details.answer-details {
-      background: #f1f5f9;
-      padding: 12px 16px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-    }
-    summary {
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.9rem;
-      user-select: none;
-    }
-    .answer-content {
-      margin-top: 10px;
-      font-size: 0.92rem;
-      white-space: pre-wrap;
-      border-top: 1px solid #cbd5e1;
-      padding-top: 10px;
-    }
-    .answer-row {
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 8px;
-      padding: 2px 4px;
-      border-radius: 4px;
-    }
-    .explanation-row {
-      color: #334155;
-      padding: 2px 4px;
-      border-radius: 4px;
-    }
-
-    /* アクションボタン群 */
-    .card-actions-primary {
-      margin-bottom: 8px;
-    }
-    .btn-copy-adopt {
-      width: 100%;
-      padding: 12px 16px;
-      background: var(--success);
-      color: #fff;
-      border: none;
-      border-radius: 9px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-copy-adopt:hover { background: #047857; }
-    .card-actions-secondary {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .copy-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .btn-adopt-toggle {
-      background: #f8fafc;
-      color: var(--subtext);
-      border: 1px solid var(--border);
-    }
-    .btn-adopt-toggle.is-adopted {
-      background: var(--success-bg);
-      color: var(--success);
-      border-color: var(--success-border);
-    }
-
-    /* スケルトンローディング */
-    .skeleton-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      margin-bottom: 16px;
-    }
-    .shimmer {
-      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
-      background-size: 200% 100%;
-      animation: loading 1.4s infinite;
-      border-radius: 6px;
-    }
-    @keyframes loading {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-    .status-banner {
-      text-align: center;
-      padding: 12px;
-      background: var(--primary-light);
-      color: var(--primary);
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      margin-bottom: 16px;
-    }
-    .key-status {
-      text-align: center;
-      padding: 8px 12px;
-      background: #fff7ed;
-      color: #9a3412;
-      border: 1px solid #fed7aa;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      margin-bottom: 16px;
-    }
-
-    /* エラーパネル */
-    .error-panel {
-      background: var(--danger-bg);
-      border: 1px solid #fecaca;
-      color: #991b1b;
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-    .error-panel h4 {
-      margin: 0 0 8px;
-      color: var(--danger);
-    }
-    .error-panel details {
-      margin-top: 12px;
-      background: #fff;
-      border: 1px solid #fca5a5;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      color: var(--text);
-    }
-
-    /* トースト通知 */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293b;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
-      z-index: 1000;
-    }
-    .toast.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .toast-undo-btn {
-      background: #334155;
-      color: #93c5fd;
-      border: 1px solid #475569;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .toast-undo-btn:hover { background: #475569; }
-    .nb { white-space: nowrap; }
-    header h1 { word-break: keep-all; }
-    .segment-btn { word-break: keep-all; overflow-wrap: normal; }
-    @media (max-width: 480px) {
-      header h1 { font-size: 1.38rem; }
-      .segment-btn { font-size: 0.76rem; padding: 8px 1px; letter-spacing: -0.02em; }
-      .segment-btn .rec { font-size: 0.6rem; }
-    }
-    .step-badge {
-      display: inline-block;
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 800;
-      border-radius: 999px;
-      padding: 1px 8px;
-      margin-right: 6px;
-      vertical-align: 2px;
-      letter-spacing: 0.04em;
-    }
-    .print-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 14px;
-      width: 100%;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-      font-size: 0.85rem;
-      color: var(--subtext);
-    }
-    .print-bar label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
-    #printBar[hidden] { display: none; }
-    .run-section { margin-top: 22px; }
-    .btn-print {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin-left: auto;
-    }
-    .btn-print:hover { background: var(--primary-hover); }
-    .pdf-check {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.8rem;
-      color: var(--subtext);
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    #printSheet { display: none; }
-    @page { size: 182mm 257mm; margin: 10mm; }
-    @media print {
-      .container, .toast, .pdf-ready { display: none !important; }
-      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
-      #printSheet { display: block; }
-      #printSheet .pdf-page { page-break-after: always; break-after: page; zoom: 0.89; }
-      #printSheet .pdf-page:last-child { page-break-after: auto; break-after: auto; }
-    }
-    #printSheet, #pdfSheet {
-      color: #000;
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-      line-height: 1.7;
-    }
-    #pdfSheet {
-      position: fixed;
-      left: -10000px;
-      top: 0;
-      width: 688px;
-      background: #fff;
-      z-index: -1;
-    }
-    .pdf-page {
-      width: 688px;
-      height: 972px;
-      padding: 42px 46px 40px;
-      box-sizing: border-box;
-      background: #fff;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .btn-print:disabled { opacity: 0.6; }
-    .pdf-ready[hidden] { display: none; }
-    .pdf-ready {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      z-index: 2000;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #1d4ed8;
-      border-radius: 12px;
-      padding: 12px 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    }
-    .pdf-ready a {
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.95rem;
-      text-decoration: none;
-      flex: 1;
-    }
-    .pdf-ready button {
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-size: 1.2rem;
-      cursor: pointer;
-      padding: 2px 6px;
-    }
-      .ps-head {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 30px;
-      }
-      .ps-title {
-        font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif;
-        font-size: 25px;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        white-space: nowrap;
-      }
-      .ps-items { flex: 1; display: flex; flex-direction: column; }
-      .ps-item {
-        flex: 1 1 auto;
-        min-height: 0;
-        font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif;
-      }
-      .ps-line { font-size: 17px; line-height: 1.65; }
-      .ps-num { margin-right: 10px; }
-      .ps-qtext { white-space: pre-wrap; }
-      .ps-hint {
-        font-size: 12.5px;
-        color: #333;
-        margin-top: 4px;
-        font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-      }
-      .ps-answers-foot {
-        position: absolute;
-        right: 46px;
-        bottom: 34px;
-        max-width: 570px;
-        transform: rotate(180deg);
-        font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif;
-        font-size: 12px;
-        line-height: 1.5;
-      }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>プリント裏の「ひらめき数学」メーカー</title>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F2F7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ひらめき数学">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --glass:linear-gradient(145deg,rgba(30,42,96,.46),rgba(18,26,66,.34));
+  --glass-soft:linear-gradient(145deg,rgba(30,42,96,.36),rgba(18,26,66,.24));
+  --edge:rgba(255,255,255,.38);
+  --ink:#fff; --sub:rgba(255,255,255,.82); --faint:rgba(255,255,255,.66);
+  --spring:cubic-bezier(.18,1.15,.32,1);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  color:var(--ink); min-height:100dvh; overflow-x:hidden;
+  background:linear-gradient(165deg,#10173f 0%,#1b2a66 46%,#123a5e 100%);
   
-    /* スマホ見やすさ改善（2026-12-19）: 項目はそのまま、文字・余白・タップ領域を整理 */
-    @media screen and (max-width: 640px) {
-      body { padding: 16px 12px 72px; font-size: 16px; line-height: 1.65; }
-      header { text-align: left; margin-bottom: 16px; }
-      header h1 { font-size: 1.3rem; line-height: 1.35; }
-      header p { font-size: 0.9rem; }
-      .panel { padding: 18px 16px; border-radius: 16px; }
-      .form-group { margin-bottom: 20px; }
-      label { font-size: 1rem; margin-bottom: 2px; }
-      .field-hint { font-size: 0.85rem; }
-      select, input[type="text"] { font-size: 16px; padding: 13px 12px; border-radius: 10px; min-height: 50px; }
-      .segment-btn { min-height: 52px; font-size: 0.92rem; padding: 10px 4px; }
-      .segment-btn span.rec { font-size: 0.72rem; }
-      .chip-btn { padding: 9px 13px; font-size: 0.85rem; min-height: 40px; }
-      .btn-main { padding: 17px; font-size: 1.05rem; border-radius: 12px; min-height: 56px; }
-      .btn-sub { padding: 11px 14px; font-size: 0.9rem; min-height: 44px; }
-      .problem-card { padding: 18px 16px; border-radius: 16px; }
-      .problem-title { font-size: 1.15rem; line-height: 1.45; }
-      .question-box { font-size: 1.02rem; line-height: 1.75; padding: 14px; }
-      .hint-wrapper { flex-direction: column; font-size: 0.95rem; }
-      .answer-content { font-size: 0.98rem; line-height: 1.75; }
-      summary { padding: 6px 0; font-size: 0.95rem; }
-      .btn-copy-adopt { padding: 15px; min-height: 54px; }
-      .copy-group, .card-actions-secondary { flex-direction: column; align-items: stretch; }
-      .copy-group .btn-sub, .card-actions-secondary .btn-sub { justify-content: center; width: 100%; }
-      .results-toolbar { flex-wrap: wrap; gap: 8px; font-size: 0.9rem; }
-      .print-bar { gap: 10px; }
-      .print-bar .btn-sub { flex: 1 1 30%; justify-content: center; }
-      .btn-print { width: 100%; margin-left: 0; padding: 15px; font-size: 1rem; min-height: 54px; border-radius: 12px; }
-      .pdf-check { font-size: 0.9rem; padding: 8px 0; }
-      .pdf-check input { width: 20px; height: 20px; }
-      .ng-tag button { width: 32px; height: 32px; }
-      .add-ng-row { flex-direction: column; }
-      .add-ng-row .btn-sub { justify-content: center; }
-    }
+}
+/* ---- 光のオーブ ---- */
+.orbs{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.85;will-change:transform}
+.o1{width:340px;height:340px;background:radial-gradient(circle at 35% 35%,#7dd3fc,#2563eb 70%);top:-110px;right:-90px;animation:drift1 26s ease-in-out infinite alternate}
+.o2{width:300px;height:300px;background:radial-gradient(circle at 35% 35%,#93c5fd,#3b5bdb 72%);top:38%;left:-150px;opacity:.6;animation:drift2 32s ease-in-out infinite alternate}
+.o3{width:260px;height:260px;background:radial-gradient(circle at 35% 35%,#67e8f9,#0e7490 72%);bottom:-120px;right:-70px;opacity:.55;animation:drift1 38s ease-in-out infinite alternate-reverse}
+.o4{display:none}
+@keyframes drift1{to{transform:translate(-46px,64px) scale(1.14)}}
+@keyframes drift2{to{transform:translate(58px,-42px) scale(1.1)}}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-    @media screen and (max-width: 640px) {
-      .print-bar > span { width: 100%; font-weight: 700; }
-      .toast { max-width: calc(100vw - 24px); border-radius: 14px; text-align: center; }
-      .hint-toggle-label { font-size: 0.9rem; padding: 6px 0; }
-      .hint-toggle-label input { width: 20px; height: 20px; }
-    }
-    .ps-exp { font-size: 13.5px; line-height: 1.7; color: #222; margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; }
-    .ps-ans-item { flex: 0 0 auto; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; padding-bottom: 14px; border-bottom: 1px dashed #cbd5e1; }
-  </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+main{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px 150px}
+
+/* ---- ガラス共通 ---- */
+.glass{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(26px) saturate(190%);
+  backdrop-filter:blur(26px) saturate(190%);
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),0 24px 48px rgba(8,10,40,.28);
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+button:where(:not(:disabled)):active{transform:scale(.955);transition-duration:.08s;transition-timing-function:ease-out}
+.row:active{transform:none;background:rgba(255,255,255,.08)}
+.switch:active{transform:none}
+button{transition:transform .32s var(--spring)}
+
+/* ---- ヘッダー ---- */
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.14em;color:var(--sub)}
+h1{font-size:clamp(30px,8.5vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.12;margin-top:6px;
+  text-shadow:0 2px 24px rgba(10,10,50,.35)}
+h1 .thin{font-weight:300;color:rgba(255,255,255,.85)}
+
+/* ---- セクションラベル ---- */
+.label{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--sub);margin:24px 4px 11px;
+  display:flex;align-items:center;gap:10px}
+
+
+/* ---- タイプ ---- */
+.types{display:flex;gap:8px}
+.type{
+  flex:1;min-width:0;border-radius:26px;padding:18px 4px 15px;text-align:center;position:relative;
+  transition:flex .46s cubic-bezier(.22,1.16,.36,1),background .3s var(--ease),box-shadow .32s var(--ease),transform .32s var(--spring),opacity .3s var(--ease);
+  background:var(--glass-soft);
+  -webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
+  border:1px solid rgba(255,255,255,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 16px 32px rgba(8,10,40,.22);
+}
+.type svg{width:30px;height:30px;transition:transform .6s var(--spring);stroke:rgba(255,255,255,.85);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.type .t{font-size:16px;font-weight:700;margin-top:8px;white-space:nowrap;transition:transform .38s var(--spring)}
+.type .s{font-size:11px;color:var(--sub);margin-top:3px;white-space:nowrap}
+.type.on{
+  flex:1.85;
+  background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(255,255,255,.72));
+  color:#16205c;border-color:rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 0 #fff,0 22px 44px rgba(8,10,40,.34),0 0 0 1px rgba(255,255,255,.5);
+}
+.type.on svg{stroke:#2563eb}
+.type.on .s{color:rgba(22,32,92,.75)}
+
+/* ---- 単元ピル ---- */
+.units{display:flex;gap:9px;overflow-x:auto;margin:0 -20px;padding:12px 24px 20px;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+  mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 24px),transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 24px),transparent)}
+.units::-webkit-scrollbar{display:none}
+.unit{
+  flex:0 0 auto;scroll-snap-align:start;border-radius:999px;padding:12px 19px;
+  font-size:15px;font-weight:600;white-space:nowrap;color:rgba(255,255,255,.88);
+  background:var(--glass-soft);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 22px rgba(8,10,40,.18);
+  transition:all .4s var(--spring);
+}
+.unit.on{
+  background:linear-gradient(150deg,#fff,rgba(255,255,255,.78));color:#16205c;
+  box-shadow:inset 0 1px 0 #fff,0 14px 30px rgba(8,10,40,.3);
+  transform:scale(1.04);
+}
+.unit-group{flex:0 0 auto;align-self:center;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--faint);padding:0 2px 0 8px}
+
+/* ---- 問題数 ---- */
+.count-panel{border-radius:32px;padding:24px 16px 20px;text-align:center}
+.count-row{display:flex;align-items:center;justify-content:space-between}
+.stepper{
+  width:58px;height:58px;border-radius:50%;font-size:28px;font-weight:300;line-height:1;
+  display:grid;place-items:center;color:#fff;
+  background:var(--glass-soft);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid rgba(255,255,255,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 24px rgba(8,10,40,.22);
+}
+.stepper:disabled{opacity:.32}
+.big-num{height:88px;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.big-num .roll{display:flex;flex-direction:column;transition:transform .42s var(--ease)}
+.big-num .roll span{height:88px;line-height:88px;font-size:80px;font-weight:800;letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;text-shadow:0 6px 34px rgba(10,10,50,.4)}
+.count-unit{font-size:15px;font-weight:600;color:var(--sub);margin-top:-8px}
+.seg{
+  position:relative;display:flex;margin-top:22px;padding:5px;border-radius:999px;
+  background:rgba(10,14,50,.28);border:1px solid rgba(255,255,255,.2);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:inset 0 2px 8px rgba(0,0,20,.35),inset 0 -1px 0 rgba(255,255,255,.18);overflow:hidden;
+}
+.seg .thumb{
+  position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:999px;
+  background:linear-gradient(160deg,#fff,rgba(255,255,255,.8));
+  box-shadow:0 6px 18px rgba(8,10,40,.35),inset 0 1px 0 #fff;
+  transition:transform .38s var(--ease),opacity .22s ease;
+}
+.seg button{flex:1;min-height:44px;position:relative;z-index:1;padding:11px 0;font-size:16px;font-weight:700;
+  color:rgba(255,255,255,.72);transition:color .3s;border-radius:999px}
+.seg button.on{color:#16205c}
+
+/* ---- 設定リスト（要望・除外） ---- */
+.list{border-radius:28px;overflow:hidden}
+.row{width:100%;display:flex;align-items:center;gap:13px;padding:18px 20px;text-align:left;font-size:16px;font-weight:600}
+.row-wrap + .row-wrap{border-top:1px solid rgba(255,255,255,.16)}
+.row .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(150deg,rgba(255,255,255,.4),rgba(255,255,255,.14));
+  border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.row .ic svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.row .val{margin-left:auto;font-size:14px;font-weight:500;color:var(--sub);max-width:42%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .chev{flex:0 0 auto;color:var(--faint);transition:transform .45s var(--spring)}
+.row.open .chev{transform:rotate(90deg)}
+.expand{max-height:0;overflow:hidden;transition:max-height .6s var(--ease)}
+.expand-in{padding:2px 20px 20px}
+.field{
+  width:100%;font:inherit;font-size:16px;color:#fff;padding:15px 17px;border-radius:18px;
+  background:rgba(10,14,50,.26);border:1px solid rgba(255,255,255,.24);outline:none;
+  box-shadow:inset 0 2px 8px rgba(0,0,20,.3);
+}
+.field::placeholder{color:rgba(255,255,255,.62)}
+.field:focus{border-color:rgba(255,255,255,.6);box-shadow:inset 0 2px 8px rgba(0,0,20,.3),0 0 0 4px rgba(147,197,253,.28)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.chip{border-radius:999px;padding:10px 15px;min-height:44px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;color:rgba(255,255,255,.9);
+  background:var(--glass-soft);border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42);transition:all .35s var(--spring)}
+.chip.on{background:linear-gradient(150deg,#fff,rgba(255,255,255,.78));color:#16205c;
+  box-shadow:0 10px 22px rgba(8,10,40,.28)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:9px 8px 9px 15px;
+  font-size:14px;font-weight:600;background:rgba(244,114,182,.22);
+  border:1px solid rgba(249,168,212,.45);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.tag button{position:relative;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.28);font-size:13px;line-height:1}
+.empty{font-size:14px;color:var(--faint);padding:2px 0 4px}
+.add-row{display:flex;gap:9px;margin-top:13px}
+.add-row .field{flex:1;min-width:0}
+.add-btn{flex:0 0 auto;border-radius:18px;padding:0 20px;font-size:15px;font-weight:700;color:#16205c;
+  background:linear-gradient(160deg,#fff,rgba(255,255,255,.8));
+  box-shadow:inset 0 1px 0 #fff,0 10px 22px rgba(8,10,40,.26)}
+
+/* ---- 生成ボタン（浮遊） ---- */
+.dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  padding:14px 20px calc(16px + env(safe-area-inset-bottom));
+  display:flex;justify-content:center;pointer-events:none;
+  background:linear-gradient(transparent,rgba(12,16,54,.42) 55%);
+}
+.gen{
+  pointer-events:auto;display:flex;align-items:center;gap:11px;
+  padding:19px 38px;border-radius:999px;font-size:18px;font-weight:800;color:#141c52;
+  background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(219,234,254,.82));
+  -webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -8px 18px rgba(147,197,253,.45),
+    0 24px 48px rgba(6,8,36,.45);
+  transition:transform .4s var(--spring),box-shadow .4s;
+}
+.gen:active{transform:scale(.95)}
+.gen svg{width:21px;height:21px}
+.gen .n{font-variant-numeric:tabular-nums;color:#2563eb}
+
+/* ---- 生成中 ---- */
+.overlay{
+  position:fixed;inset:0;z-index:40;display:grid;place-items:center;
+  pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity .35s var(--ease),visibility 0s linear .35s;
+}
+.overlay::before{content:"";position:absolute;inset:0;background:rgba(10,13,46,.34);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+  opacity:0;transition:opacity .4s var(--ease)}
+.overlay.show{pointer-events:auto;opacity:1;visibility:visible;transition-delay:0s}
+.overlay.show::before{opacity:1}
+.overlay .gen-card{position:relative}
+.gen-card{border-radius:36px;padding:38px 26px 32px;text-align:center}
+.pulse-orb{
+  width:92px;height:92px;margin:0 auto;border-radius:50%;position:relative;
+  background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(125,211,252,.8) 45%,rgba(59,91,219,.7) 82%);
+  box-shadow:0 0 60px rgba(125,211,252,.65),inset 0 -12px 26px rgba(80,40,180,.4),inset 0 8px 18px rgba(255,255,255,.8);
+  animation:pulse 1.7s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
+.gen-phase{font-size:17px;white-space:nowrap;font-weight:700;margin-top:26px;min-height:27px}
+.gen-dots{display:flex;gap:7px;justify-content:center;margin-top:16px}
+.gen-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .4s}
+.gen-dots i.on{background:#fff;box-shadow:0 0 12px rgba(255,255,255,.9);transform:scale(1.35)}
+
+/* ---- 結果 ---- */
+#results{display:none}
+.res-head{display:flex;align-items:baseline;gap:12px;margin:40px 4px 14px}
+.res-head h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.res-head span{font-size:14px;color:var(--sub);font-weight:600}
+.card{
+  border-radius:28px;padding:22px;margin-bottom:14px;position:relative;
+  opacity:0;transform:translateY(22px) scale(.97);
+  transition:opacity .45s var(--ease),transform .5s var(--spring),box-shadow .35s;
+}
+.card.in{opacity:1;transform:none}
+.card.picked{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 24px 48px rgba(8,10,40,.3),0 0 0 2px rgba(255,255,255,.85)}
+.card-top{display:flex;align-items:center;gap:12px}
+.qnum{font-size:13px;font-weight:800;letter-spacing:.1em;color:var(--sub)}
+.pick{
+  position:relative;margin-left:auto;width:32px;height:32px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  border:1.6px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);
+  transition:all .4s var(--spring);
+}
+.pick svg{width:16px;height:16px;stroke:#16205c;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .45s var(--ease) .05s}
+.card.picked .pick{background:#fff;border-color:#fff;box-shadow:0 8px 20px rgba(8,10,40,.3)}
+.card.picked .pick svg{stroke-dashoffset:0}
+.q{font-size:17px;line-height:1.75;font-weight:600;margin-top:12px}
+.ans{max-height:0;overflow:hidden;transition:max-height .6s var(--ease)}
+.ans-in{margin-top:16px;padding:16px 18px;border-radius:20px;
+  background:rgba(6,54,42,.55);border:1px solid rgba(110,231,183,.4);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.ans .a{font-size:19px;font-weight:800;color:#a7f3d0}
+.ans .how{font-size:14px;line-height:1.7;color:rgba(255,255,255,.85);margin-top:7px}
+.card-actions{display:flex;gap:7px;margin-top:10px}
+.act{flex:1 1 auto;border-radius:999px;padding:11px 8px;min-height:44px;font-size:12.5px;font-weight:700;white-space:nowrap;
+  background:var(--glass-soft);border:1px solid rgba(255,255,255,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45);transition:all .35s var(--spring)}
+.act.on{background:linear-gradient(150deg,#fff,rgba(255,255,255,.8));color:#16205c}
+.act.warn.on{background:rgba(244,114,182,.3);color:#fff;border-color:rgba(249,168,212,.6)}
+
+/* ---- PDFバー ---- */
+.pdf-bar{border-radius:28px;padding:8px 20px;margin-top:6px}
+.pdf-row{display:flex;align-items:center;gap:12px;padding:15px 0;font-size:16px;font-weight:600}
+.pdf-row + .pdf-row{border-top:1px solid rgba(255,255,255,.16)}
+.pdf-row .sub{font-size:13px;color:var(--sub);font-weight:500}
+.switch{margin-left:auto;flex:0 0 auto;width:56px;height:34px;border-radius:999px;position:relative;
+  background:rgba(10,14,50,.4);border:1px solid rgba(255,255,255,.25);
+  box-shadow:inset 0 2px 7px rgba(0,0,20,.4);transition:background .4s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(160deg,#fff,rgba(255,255,255,.82));
+  box-shadow:0 4px 12px rgba(0,0,30,.35),inset 0 1px 0 #fff;
+  transition:transform .5s var(--spring)}
+.switch.on{background:rgba(52,211,153,.85)}
+.switch.on::after{transform:translateX(22px)}
+.pdf-btn{width:100%;border-radius:20px;padding:16px;font-size:16px;font-weight:800;color:#141c52;margin:4px 0 14px;
+  background:linear-gradient(160deg,#fff,rgba(219,234,254,.85));
+  box-shadow:inset 0 1px 0 #fff,0 16px 32px rgba(6,8,36,.35)}
+.pdf-btn:disabled{opacity:.45}
+.mini{white-space:nowrap;font-size:13px;font-weight:600;color:var(--sub);padding:6px 8px;min-height:44px}
+.mini:active{transform:none;opacity:.6}
+
+/* ---- トースト ---- */
+.toast{
+  position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));z-index:50;
+  transform:translate(-50%,24px) scale(.92);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:26px;
+  font-size:15px;font-weight:700;max-width:calc(100vw - 40px);line-height:1.45;
+  background:linear-gradient(150deg,rgba(24,34,78,.88),rgba(16,24,60,.82));
+  -webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
+  border:1px solid rgba(255,255,255,.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 22px 44px rgba(6,8,36,.4);
+  transition:all .55s var(--spring);
+}
+.toast.show{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
+.toast #toastMsg{min-width:0}
+.toast svg{width:18px;height:18px;stroke:#6ee7b7;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
+.pick::before{content:"";position:absolute;inset:-7px}
+.tag button::before{content:"";position:absolute;inset:-11px}
+.switch::before{content:"";position:absolute;inset:-6px 0}
+.unit-hint{font-size:13px;color:var(--sub);margin:-8px 4px 0;min-height:18px}
+.req-clear{margin-top:10px;font-size:13px;font-weight:600;color:var(--sub);padding:6px 2px;min-height:36px}
+.ng-reset{margin-top:12px;font-size:13px;font-weight:600;color:#f9a8d4;padding:6px 2px;min-height:36px}
+.run-head{font-size:14px;font-weight:700;color:var(--sub);margin:26px 4px 12px}
+.badge{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
+.card-title{font-size:19px;font-weight:800;line-height:1.4;margin-top:14px}
+[contenteditable]{border-radius:10px;outline:none}
+[contenteditable]:focus{background:rgba(255,255,255,.1);box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.hint-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:14px;padding:12px 14px;border-radius:18px;background:rgba(251,191,36,.14);border:1px solid rgba(252,211,77,.35);font-size:14px;line-height:1.6}
+.hint-row .ht{order:3;flex:1 0 100%;min-width:0}
+.hint-row.off .ht{opacity:.35;text-decoration:line-through}
+.hint-sw{width:46px;height:28px;order:2;margin-left:auto}
+.hint-sw::after{width:22px;height:22px}
+.hint-sw.on::after{transform:translateX(18px)}
+.ans .a,.ans .how,.q,.ht,.card-title{white-space:pre-wrap;overflow-wrap:anywhere}
+.ans-label{font-size:12px;font-weight:700;color:rgba(255,255,255,.7);margin-bottom:4px}
+.ans-label2{margin-top:12px}
+.hint-label{order:1;font-size:12px;font-weight:800;color:#fcd34d;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}.hint-label svg{width:15px;height:15px;stroke:#fcd34d;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.edit-mark{font-size:12px;color:var(--faint)}
+.unit:disabled{opacity:.75}
+.gen:disabled{opacity:.6}
+.seg-sub{display:flex;margin-top:8px}
+.seg-sub span{flex:1;text-align:center;font-size:10.5px;letter-spacing:-.02em;white-space:nowrap;color:var(--faint)}
+.gen-card{max-width:calc(100vw - 40px)}
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:grid;align-items:end;justify-items:center;background:rgba(8,11,40,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .35s}
+.sheet-wrap.show{opacity:1;pointer-events:auto}
+.sheet{width:min(480px,calc(100vw - 24px));border-radius:30px;padding:12px;margin-bottom:calc(14px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .5s var(--spring)}
+.sheet-wrap.show .sheet{transform:none}
+.sheet button{display:block;width:100%;text-align:left;padding:16px 18px;border-radius:20px;font-size:16px;font-weight:700}
+.sheet button+button{border-top:1px solid rgba(255,255,255,.14)}
+.sheet button small{display:block;font-size:12px;font-weight:500;color:var(--sub);margin-top:2px}
+.sheet .cancel{text-align:center;color:var(--sub)}
+.pdf-prev{width:min(440px,calc(100vw - 32px));max-height:82dvh;overflow:auto;border-radius:26px;padding:18px;margin-bottom:calc(14px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .5s var(--spring)}
+.sheet-wrap.show .pdf-prev{transform:none}
+.sheet-page{background:#fff;color:#111;border-radius:8px;padding:26px 24px;margin-bottom:14px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;position:relative;min-height:300px}
+.sheet-page h3{text-align:center;font-size:19px;letter-spacing:.08em;margin-bottom:20px}
+.sheet-page .pi{margin-bottom:18px;font-size:15px;line-height:1.7;white-space:pre-wrap}
+.sheet-page .ph{font-size:12px;color:#444;font-family:sans-serif}
+.sheet-page .foot{transform:rotate(180deg);text-align:right;font-size:12px;margin-top:26px}
+.toast .undo{font-weight:800;color:#7dd3fc;padding:4px 2px 4px 10px;white-space:nowrap}
+.gen-key{font-size:13px;color:var(--sub);margin-top:14px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:3px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass,.type,.unit,.toast,.gen-card{background:rgba(18,26,62,.94)}
+  .overlay.show{background:rgba(8,12,36,.8)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .glass,.type,.unit,.toast,.gen-card{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(18,26,62,.96)}
+  .overlay.show{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(8,12,36,.88)}
+  .orb{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+  .orb,.pulse-orb,.pulse-orb::after{animation:none!important}
+  html{scroll-behavior:auto}
+}
+
+/* ---- 動きの革新（カード展開モーフィング／共有要素感／スプリング） ---- */
+.type:not(.on){opacity:.72}
+.type:not(.on) .s{opacity:.55;transform:scale(.92)}
+.type .s{transition:all .5s var(--spring)}
+.type.on svg{transform:scale(1.2) translateY(-1px)}
+.type.on .t{transform:scale(1.14)}
+.unit{animation:unitIn .38s cubic-bezier(.2,1.12,.32,1) backwards}
+@keyframes unitIn{from{opacity:0;transform:translateY(10px) scale(.94)}}
+.unit:not(.on){opacity:.78}
+.big-num .roll{transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.seg .thumb{transition:transform .36s cubic-bezier(.22,1.08,.36,1),opacity .18s ease}
+.card{filter:blur(5px);transform:perspective(900px) translateY(22px) scale(.97) rotateX(4deg);transform-origin:50% 0;
+  transition:opacity .4s var(--ease),transform .48s cubic-bezier(.18,1.12,.32,1),filter .38s var(--ease),box-shadow .32s var(--ease)}
+.card.in{opacity:1;filter:none;transform:none}
+.card.adopted{border-top-color:rgba(110,231,183,.95);box-shadow:inset 0 2px 0 rgba(110,231,183,.55),inset 0 1px 0 rgba(255,255,255,.5),0 24px 48px rgba(8,10,40,.3)}
+.ans-in{animation:ansIn .5s var(--spring) both}
+@keyframes ansIn{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1}}
+.act.primary{width:100%;margin-top:18px;padding:15px 4px;font-size:15px;color:#141c52;
+  background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(219,234,254,.85));border-color:rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 0 #fff,0 16px 32px rgba(6,8,36,.32)}
+.card-actions{margin-top:10px}
+.pdf-bar{margin-bottom:14px}
+.req-clear:disabled,.ng-reset:disabled{opacity:.35}
+.ht{min-height:1.6em}
+.sheet-page{display:flex;flex-direction:column}
+.sheet-page .foot{margin-top:auto;padding-top:22px;text-align:left}
+.sheet-head{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px}
+.sheet-head h3{margin-bottom:0}
+.error-card{border-radius:28px;padding:24px;margin:26px 0 14px}
+.error-card h3{font-size:18px;font-weight:800}
+.error-card p{font-size:14px;line-height:1.7;color:var(--sub);margin-top:9px}
+.error-card details{margin-top:14px;font-size:13px;color:var(--sub)}
+.error-card summary{cursor:pointer;font-weight:600;padding:8px 0}
+.retry-btn{width:100%;margin-top:16px;border-radius:18px;padding:15px;font-size:15px;font-weight:800;color:#141c52;
+  background:linear-gradient(160deg,#fff,rgba(219,234,254,.85));box-shadow:inset 0 1px 0 #fff,0 14px 28px rgba(6,8,36,.32)}
+.toast.warn svg{stroke:#fcd34d}
+
+.orbs{transition:filter .8s var(--ease)}
+body[data-type="word"] .orbs{filter:hue-rotate(52deg) saturate(1.12)}
+body[data-type="mixed"] .orbs{filter:hue-rotate(-38deg) saturate(1.18)}
+.glass{box-shadow:inset 0 1px 0 rgba(255,255,255,.62),inset 1px 0 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.08),0 20px 44px rgba(4,8,32,.34)}
+.pulse-orb::after{content:"";position:absolute;inset:-9px;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.85) 86%,transparent 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  animation:spin 2.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card.picked.adopted{box-shadow:inset 0 2px 0 rgba(110,231,183,.55),inset 0 1px 0 rgba(255,255,255,.5),0 24px 48px rgba(8,10,40,.3),0 0 0 2px rgba(255,255,255,.85)}
+
+/* ---- iOSネイティブ配色（2026-12-26 路線変更） ----
+   深い紺＋ネオン環境光（電子的）を廃止し、iOS標準の
+   systemGroupedBackground / secondarySystemGroupedBackground /
+   label階層 / separator / systemBlue等のシステムカラーと、
+   ナビバー・タブバー・シートの自然なマテリアルに寄せる。
+   ライト／ダーク両対応。要素・機能・動きは不変。 */
+:root{
+  color-scheme:light dark;
+  --bg:#F2F2F7;                 /* systemGroupedBackground */
+  --card:#FFFFFF;               /* secondarySystemGroupedBackground */
+  --card-2:#F2F2F7;             /* tertiarySystemGroupedBackground相当 */
+  --material:rgba(249,249,249,.82);      /* ナビバー/タブバーのマテリアル */
+  --material-thick:rgba(255,255,255,.92);/* シート */
+  --label:#000000;
+  --sub:#636366;                /* secondaryLabel相当（コントラスト確保のため不透明） */
+  --faint:#6E6E73;              /* tertiaryLabel相当 */
+  --separator:rgba(60,60,67,.18);
+  --fill:rgba(120,120,128,.12); /* systemFill */
+  --fill-2:rgba(120,120,128,.16);
+  --blue:#007AFF; --blue-text:#0066D6;
+  --green:#34C759; --green-text:#1F7A33;
+  --orange:#FF9500; --orange-text:#9A5B00;
+  --red:#FF3B30; --red-text:#D70015;
+  --ink:var(--label);
+  --glass:var(--card);
+  --glass-soft:var(--card);
+  --edge:var(--separator);
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#000000;
+    --card:#1C1C1E;
+    --card-2:#2C2C2E;
+    --material:rgba(28,28,30,.82);
+    --material-thick:rgba(36,36,38,.94);
+    --label:#FFFFFF;
+    --sub:#AEAEB2;
+    --faint:#98989F;
+    --separator:rgba(84,84,88,.55);
+    --fill:rgba(120,120,128,.24);
+    --fill-2:rgba(120,120,128,.32);
+    --blue:#0A84FF; --blue-text:#409CFF;
+    --green:#30D158; --green-text:#30D158;
+    --orange:#FF9F0A; --orange-text:#FF9F0A;
+    --red:#FF453A; --red-text:#FF6961;
+    --shadow:none;
+  }
+}
+body{background:var(--bg);color:var(--label)}
+.orbs,.grain{display:none}                 /* 環境光・グレイン廃止 */
+body[data-type] .orbs{filter:none}        /* 色のうねり廃止 */
+
+/* マテリアル（すりガラスはiOS標準の質感で維持） */
+.glass{
+  background:var(--card);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  border:1px solid var(--separator);
+  box-shadow:var(--shadow);
+}
+.dock{
+  background:var(--material);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border-top:.5px solid var(--separator);
+}
+.sheet,.pdf-prev,.gen-card,.toast{
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+}
+.sheet,.pdf-prev,.gen-card{background:var(--material-thick);border:1px solid var(--separator);box-shadow:0 12px 40px rgba(0,0,0,.18)}
+
+/* ヘッダー：iOSラージタイトル */
+.eyebrow{color:var(--blue-text);letter-spacing:.08em}
+h1{text-shadow:none;color:var(--label)}
+h1 .thin{color:var(--sub);font-weight:600}
+.label{color:var(--sub);letter-spacing:.06em}
+
+/* タイプ：白カード＋選択はsystemBlueのティントと枠 */
+.type{
+  background:var(--card);border:1px solid var(--separator);box-shadow:var(--shadow);
+  -webkit-backdrop-filter:none;backdrop-filter:none;color:var(--label);
+}
+.type svg{stroke:var(--sub)}
+.type:not(.on){opacity:1}
+.type:not(.on) .s{opacity:1}
+.type .s{color:var(--sub)}
+.type.on{
+  background:rgba(0,122,255,.12);color:var(--label);
+  border-color:var(--blue);
+  box-shadow:inset 0 0 0 1px var(--blue),var(--shadow);
+}
+@media (prefers-color-scheme:dark){.type.on{background:rgba(10,132,255,.18)}}
+.type.on svg{stroke:var(--blue)}
+.type.on .s{color:var(--sub)}
+
+/* 単元ピル：fill地＋選択はsystemBlue塗り */
+.unit{
+  background:var(--fill);color:var(--label);border:1px solid transparent;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.unit:not(.on){opacity:1}
+.unit.on{background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(0,122,255,.35)}
+.unit-group{color:var(--faint)}
+.unit-hint{color:var(--sub)}
+
+/* 問題数 */
+.stepper{
+  background:var(--fill);color:var(--blue);border:none;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.big-num .roll span{text-shadow:none;color:var(--label)}
+.count-unit{color:var(--sub)}
+.seg{background:var(--fill-2);border:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.seg .thumb{background:var(--card);box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){.seg .thumb{background:#636366}}
+.seg button{color:var(--label)}
+.seg button.on{color:var(--label)}
+.seg-sub span{color:var(--faint)}
+
+/* grouped list（設定アプリ風） */
+.row:active{background:var(--fill)}
+.row-wrap + .row-wrap{border-top:.5px solid var(--separator)}
+.row .ic{background:var(--blue);border:none;box-shadow:none}
+.row-wrap:nth-child(2) .ic{background:var(--orange)}
+.row .ic svg{stroke:#fff}
+.row .val{color:var(--sub)}
+.row .chev{color:var(--faint)}
+.field{
+  background:var(--fill);color:var(--label);border:1px solid transparent;box-shadow:none;
+}
+.field::placeholder{color:var(--faint)}
+.field:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,122,255,.18)}
+.chip{background:var(--fill);color:var(--label);border:1px solid transparent;box-shadow:none}
+.chip.on{background:var(--blue);color:#fff;box-shadow:none}
+.tag{background:rgba(255,59,48,.12);border:1px solid rgba(255,59,48,.3);color:var(--red-text);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-color-scheme:dark){.tag{background:rgba(255,69,58,.18);border-color:rgba(255,69,58,.4)}}
+.tag button{background:rgba(120,120,128,.25);color:var(--label)}
+.empty{color:var(--faint)}
+.add-btn{background:var(--blue);color:#fff;box-shadow:none}
+.req-clear{color:var(--blue-text)}
+.ng-reset{color:var(--red-text)}
+
+/* 生成ボタン：systemBlueのピル */
+.gen{
+  background:var(--blue);color:#fff;border:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:0 10px 28px rgba(0,122,255,.38);
+}
+.gen svg{stroke:#fff}
+.gen .n{color:#fff;opacity:.85}
+
+/* 生成中：シート風マテリアル＋控えめな青 */
+.overlay::before{background:rgba(0,0,0,.28);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.pulse-orb{
+  background:radial-gradient(circle at 35% 32%,rgba(255,255,255,.9),rgba(0,122,255,.55) 55%,rgba(0,122,255,.85) 100%);
+  box-shadow:0 12px 32px rgba(0,122,255,.3),inset 0 -8px 18px rgba(0,60,140,.25),inset 0 6px 14px rgba(255,255,255,.7);
+}
+.pulse-orb::after{background:conic-gradient(from 0deg,transparent 0 70%,rgba(0,122,255,.8) 86%,transparent 100%)}
+.gen-phase{color:var(--label)}
+.gen-dots i{background:var(--fill-2)}
+.gen-dots i.on{background:var(--blue);box-shadow:none}
+.gen-key{color:var(--sub)}
+
+/* 結果カード */
+.res-head span{color:var(--sub)}
+.run-head{color:var(--sub)}
+.card.picked{box-shadow:var(--shadow),0 0 0 2px var(--blue)}
+.card.adopted{border-top-color:var(--green);box-shadow:inset 0 2px 0 var(--green),var(--shadow)}
+.card.picked.adopted{box-shadow:inset 0 2px 0 var(--green),var(--shadow),0 0 0 2px var(--blue)}
+.qnum{color:var(--sub)}
+.badge{background:var(--fill);border:none;color:var(--sub)}
+.pick{border:1.6px solid var(--faint);background:transparent}
+.pick svg{stroke:#fff}
+.card.picked .pick{background:var(--blue);border-color:var(--blue);box-shadow:none}
+.ans-in{background:rgba(52,199,89,.12);border:1px solid rgba(52,199,89,.3);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-color-scheme:dark){.ans-in{background:rgba(48,209,88,.16);border-color:rgba(48,209,88,.35)}}
+.ans .a{color:var(--green-text)}
+.ans .how{color:var(--label)}
+.ans-label{color:var(--sub)}
+.hint-row{background:rgba(255,149,0,.12);border:1px solid rgba(255,149,0,.32)}
+@media (prefers-color-scheme:dark){.hint-row{background:rgba(255,159,10,.16);border-color:rgba(255,159,10,.38)}}
+.hint-label{color:var(--orange-text)}
+.hint-label svg{stroke:var(--orange-text)}
+.edit-mark{color:var(--faint)}
+[contenteditable]:focus{background:var(--fill);box-shadow:0 0 0 2px var(--blue)}
+.act{background:var(--fill);border:1px solid transparent;box-shadow:none;color:var(--label)}
+.act.on{background:var(--blue);color:#fff}
+.act.warn.on{background:rgba(255,59,48,.14);color:var(--red-text);border-color:rgba(255,59,48,.35)}
+.act.primary{background:var(--blue);color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(0,122,255,.32)}
+
+/* PDFバー：grouped list＋iOSスイッチ */
+.pdf-row + .pdf-row{border-top:.5px solid var(--separator)}
+.pdf-row .sub{color:var(--sub)}
+.switch{background:var(--fill-2);border:none;box-shadow:none}
+.switch::after{background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 0 0 .5px rgba(0,0,0,.04)}
+.switch.on{background:var(--green)}
+.pdf-btn{background:var(--blue);color:#fff;box-shadow:0 8px 22px rgba(0,122,255,.3)}
+.mini{color:var(--blue-text)}
+
+/* トースト：iOS風の反転マテリアル */
+.toast{
+  background:rgba(28,28,30,.92);color:#fff;border:none;
+  box-shadow:0 12px 36px rgba(0,0,0,.25);
+}
+@media (prefers-color-scheme:dark){.toast{background:rgba(242,242,247,.94);color:#000}}
+.toast svg{stroke:var(--green)}
+.toast.warn svg{stroke:var(--orange)}
+.toast .undo{color:#64D2FF}
+@media (prefers-color-scheme:dark){.toast .undo{color:#0066D6}}
+
+/* シート／エラー */
+.sheet-wrap{background:rgba(0,0,0,.32)}
+.sheet button{color:var(--label)}
+.sheet button+button{border-top:.5px solid var(--separator)}
+.sheet button small{color:var(--sub)}
+.sheet .cancel{color:var(--blue-text)}
+.error-card h3{color:var(--label)}
+.error-card p,.error-card details{color:var(--sub)}
+.retry-btn{background:var(--blue);color:#fff;box-shadow:0 8px 22px rgba(0,122,255,.3)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+/* 透明度を下げる設定／backdrop非対応：不透明マテリアル */
+@media (prefers-reduced-transparency:reduce){
+  .dock,.sheet,.pdf-prev,.gen-card,.toast{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .dock{background:var(--bg)}
+  .sheet,.pdf-prev,.gen-card{background:var(--card)}
+  .overlay.show{background:rgba(0,0,0,.45)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .dock{background:var(--bg)}
+  .sheet,.pdf-prev,.gen-card{background:var(--card)}
+  .overlay.show{background:rgba(0,0,0,.45)}
+}
+
+/* ---- iOS配色レビュー修正（Antigravity Neon XHigh） ---- */
+html,body{background:var(--bg);color:var(--label)}
+:root{--blue-fill:#006EE6}
+@media (prefers-color-scheme:dark){:root{--blue-fill:#0070E0}}
+.unit.on,.chip.on,.add-btn,.gen,.act.primary,.pdf-btn,.retry-btn{background:var(--blue-fill);color:#fff;box-shadow:none}
+.gen .n{color:#fff;opacity:1}
+.unit.on:disabled{opacity:1;background:var(--fill);color:var(--sub);box-shadow:none}
+.dock{pointer-events:auto;padding:10px 20px calc(12px + env(safe-area-inset-bottom))}
+.gen{padding:14px 32px;font-size:17px}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+@media (prefers-color-scheme:dark){
+  .toast{background:rgba(242,242,247,.96);color:#000}
+  .toast svg{stroke:#1F7A33}
+  .toast.warn svg{stroke:#9A5B00}
+  .toast .undo{color:#0055B8}
+}
+.pdf-prev{background:var(--bg)}
+@media (prefers-color-scheme:dark){.pdf-prev{background:var(--card)}}
+.sheet-page{border:.5px solid var(--separator);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.switch::after{top:3px;left:3px}
+.type.on{background:linear-gradient(rgba(0,122,255,.10),rgba(0,122,255,.10)),var(--card)}
+@media (prefers-color-scheme:dark){
+  .type.on{background:linear-gradient(rgba(10,132,255,.16),rgba(10,132,255,.16)),var(--card)}
+  .field:focus{box-shadow:0 0 0 4px rgba(10,132,255,.26)}
+}
+.pulse-orb{width:56px;height:56px;background:none;border:3.5px solid var(--fill-2);box-shadow:none;animation:none}
+.pulse-orb::after{inset:-3.5px;
+  background:conic-gradient(from 0deg,transparent 0 65%,var(--blue) 95%,transparent 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
+  animation:spin 1s linear infinite}
+#ngRow .ic{background:var(--red)}
+.field::placeholder{color:var(--sub)}
+.act.warn.on{background:rgba(255,59,48,.11);color:var(--red-text);border-color:rgba(255,59,48,.32)}
+@media (prefers-color-scheme:dark){
+  .act.warn.on{background:rgba(255,69,58,.18);color:var(--red-text);border-color:rgba(255,69,58,.4)}
+}
+.act.on{background:rgba(0,122,255,.12);color:var(--blue-text)}
+@media (prefers-color-scheme:dark){.act.on{background:rgba(10,132,255,.20);color:var(--blue-text)}}
+.card.picked{border-color:rgba(0,122,255,.35);box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.card.picked{border-color:rgba(10,132,255,.45)}}
+.card.adopted{border-top-color:var(--separator);box-shadow:inset 4px 0 0 var(--green),var(--shadow)}
+.card.picked.adopted{border-color:rgba(0,122,255,.35);box-shadow:inset 4px 0 0 var(--green),var(--shadow)}
+.card-actions .act{min-width:0;padding:11px 6px}
+.type:not(.on) .s{opacity:1;transform:none}
+.seg-sub span{font-size:11px}
+.sheet-wrap{background:rgba(0,0,0,.32);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-color-scheme:dark){.sheet-wrap{background:rgba(0,0,0,.55)}}
+.sheet button{border-radius:12px}
+.sheet button:active{transform:none;background:var(--fill)}
+.glass{border:.5px solid var(--separator);box-shadow:none}
+@media (prefers-reduced-transparency:reduce){
+  .dock,.sheet,.pdf-prev,.gen-card,.toast,.sheet-wrap,.overlay::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .dock{background:var(--card)}
+  .sheet,.pdf-prev,.gen-card{background:var(--card)}
+  .toast{background:#1C1C1E}
+  .overlay::before{background:rgba(0,0,0,.55)}
+  .overlay.show{background:none}
+  .sheet-wrap{background:rgba(0,0,0,.5)}
+}
+@media (prefers-reduced-transparency:reduce) and (prefers-color-scheme:dark){
+  .sheet,.pdf-prev,.gen-card{background:var(--card-2)}
+  .toast{background:#F2F2F7}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .dock{background:var(--card)}
+  .sheet,.pdf-prev,.gen-card{background:var(--card)}
+  .toast{background:#1C1C1E}
+  .overlay::before{background:rgba(0,0,0,.55)}
+  .overlay.show{background:none}
+  @media (prefers-color-scheme:dark){
+    .sheet,.pdf-prev,.gen-card{background:var(--card-2)}
+    .toast{background:#F2F2F7}
+  }
+}
+
+/* ---- 本番統合（2026-12-26）: 実PDF（B5）・印刷・PDF完了バー ---- */
+.toast{z-index:80}              /* PDFプレビューシート（z:60）より前面で通知する */
+.gen-phase{white-space:normal;max-width:calc(100vw - 92px)} /* 再試行・分割の案内文を折り返す */
+#printSheet{display:none}
+@page{size:182mm 257mm;margin:10mm}
+@media print{
+  main,.dock,.overlay,.toast,.sheet-wrap,.pdf-ready,.orbs,.grain,#pdfRenderHost{display:none!important}
+  html,body{background:#fff!important;min-height:0!important;overflow:visible!important;padding:0!important;margin:0!important}
+  #printSheet{display:block}
+  #printSheet .pdf-page{page-break-after:always;break-after:page;zoom:.89}
+  #printSheet .pdf-page:last-child{page-break-after:auto;break-after:auto}
+}
+#printSheet,#pdfRenderHost{color:#000;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;line-height:1.7}
+#pdfRenderHost{position:fixed;left:-10000px;top:0;width:688px;background:#fff;z-index:-1}
+.pdf-page{width:688px;height:972px;padding:42px 46px 40px;box-sizing:border-box;background:#fff;position:relative;display:flex;flex-direction:column;overflow:hidden}
+#pdfPages .pdf-page{margin:0 auto 14px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.ps-head{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:30px}
+.ps-title{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;font-size:25px;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+.ps-items{flex:1;display:flex;flex-direction:column}
+.ps-item{flex:1 1 auto;min-height:0;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
+.ps-line{font-size:17px;line-height:1.65}
+.ps-num{margin-right:10px}
+.ps-qtext{white-space:pre-wrap}
+.ps-hint{font-size:12.5px;color:#333;margin-top:4px;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+.ps-answers-foot{position:absolute;right:46px;bottom:34px;max-width:570px;transform:rotate(180deg);font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;font-size:12px;line-height:1.5}
+.ps-exp{font-size:13.5px;line-height:1.7;color:#222;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+.ps-ans-item{flex:0 0 auto;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;padding-bottom:14px;border-bottom:1px dashed #cbd5e1}
+.pdf-ready[hidden]{display:none}
+.pdf-ready{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:10px;background:var(--blue-fill,#006EE6);border-radius:16px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.pdf-ready a{color:#fff;font-weight:700;font-size:15px;text-decoration:none;flex:1}
+.pdf-ready button{color:#fff;font-size:20px;line-height:1;padding:2px 6px}
+.pdf-prev-note{font-size:13px;color:var(--sub);text-align:center;margin:2px 0 12px}
+/* レビュー修正（2026-12-26 Antigravity） */
+.pdf-page{color:#000;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;line-height:1.7;-webkit-text-size-adjust:100%} /* ダークモードでもプレビューが白地に黒文字になるようページ自体に指定 */
+.pdf-page-wrap{overflow:hidden;margin:0 auto 14px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.pdf-page-wrap .pdf-page{margin:0;box-shadow:none;transform-origin:top left}
+.pdf-ready{z-index:30} /* モーダル（overlay40/sheet60）より下、dock(20)より上 */
+.hint-row .ht,.ans .how{font-size:16px} /* iOS Safariのcontenteditable自動ズーム防止 */
+.pdf-prev{max-height:82vh;max-height:82dvh;overscroll-behavior:contain}
+body{min-height:100vh;min-height:100dvh}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <h1>プリント裏の「ひらめき数学」<span class="nb">メーカー</span></h1>
-      <p>全学年が2〜3分のひらめき＋簡単な計算でスッキリ解ける問題を自動作成</p>
-    </header>
+<body data-type="calculation">
+<div class="orbs" aria-hidden="true">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
 
-    <div class="panel">
-      <div class="form-group">
-        <label><span class="step-badge">STEP 1</span>出題タイプ</label>
-        <input type="hidden" id="problemFormat" value="calculation">
-        <div class="segment-group" style="grid-template-columns: repeat(3, 1fr);" role="radiogroup" aria-label="出題タイプ">
-          <button type="button" class="segment-btn format-btn active" data-format="calculation" onclick="selectFormat('calculation')">
-            計算トレーニング<span class="rec">数式のみの反復演習</span>
-          </button>
-          <button type="button" class="segment-btn format-btn" data-format="word" onclick="selectFormat('word')">
-            思考力・文章題<span class="rec">ひらめき・応用問題</span>
-          </button>
-          <button type="button" class="segment-btn format-btn" data-format="mixed" onclick="selectFormat('mixed')">
-            ミックス<span class="rec">おまかせ出題</span>
-          </button>
-        </div>
-        <div class="field-hint">まず「どういうプリントを作るか」を選びます。選ぶと STEP 2 の選択肢が連動して切り替わります</div>
-      </div>
+<main>
+  <p class="eyebrow">ひらめき数学</p>
+  <h1>今日のプリント、<br><span class="thin">3タップで。</span></h1>
 
-      <div class="form-group">
-        <label for="category" id="categoryLabel"><span class="step-badge">STEP 2</span>出題する単元（計算）</label>
-        <select id="category" onchange="updateCategoryHint()"></select>
-        <div id="categoryHint" class="field-hint"></div>
-      </div>
+  <p class="label">タイプ</p>
+  <div class="types" role="radiogroup" aria-label="タイプ">
+    <button type="button" class="type on" data-type="calculation" role="radio" aria-checked="true">
+      <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7"/><circle cx="9" cy="12" r=".4" fill="currentColor"/><circle cx="12" cy="12" r=".4" fill="currentColor"/><circle cx="15" cy="12" r=".4" fill="currentColor"/><circle cx="9" cy="15.5" r=".4" fill="currentColor"/><circle cx="12" cy="15.5" r=".4" fill="currentColor"/><circle cx="15" cy="15.5" r=".4" fill="currentColor"/></svg>
+      <div class="t">計算</div><div class="s">数式のみ</div>
+    </button>
+    <button type="button" class="type" data-type="word" role="radio" aria-checked="false">
+      <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1.1 2.1h-4.8c-.1-.9-.4-1.6-1.1-2.1A6 6 0 0 1 12 3Z"/></svg>
+      <div class="t">思考力</div><div class="s">ひらめき</div>
+    </button>
+    <button type="button" class="type" data-type="mixed" role="radio" aria-checked="false">
+      <svg viewBox="0 0 24 24"><path d="M4 7h4l8 10h4M4 17h4l2.5-3.1M13.5 10.1 16 7h4"/><path d="m17.5 4.5 2.5 2.5-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/></svg>
+      <div class="t">ミックス</div><div class="s">おまかせ</div>
+    </button>
+  </div>
 
-      <div class="form-group">
-        <label><span class="step-badge">STEP 3</span>問題数</label>
-        <input type="hidden" id="count" value="5">
-        <div class="segment-group" style="grid-template-columns: repeat(3, 1fr);" role="radiogroup" aria-label="問題数">
-          <button type="button" class="segment-btn" data-count="3" onclick="selectCount(3)">
-            3問<span class="rec">導入・確認用</span>
-          </button>
-          <button type="button" class="segment-btn active" data-count="5" onclick="selectCount(5)">
-            5問<span class="rec">おすすめ・小テスト</span>
-          </button>
-          <button type="button" class="segment-btn" data-count="10" onclick="selectCount(10)">
-            10問<span class="rec">演習プリント用</span>
-          </button>
-        </div>
-      </div>
+  <p class="label" id="unitLabel">単元</p>
+  <div class="units" id="units" role="radiogroup" aria-label="単元"></div>
+  <p class="unit-hint" id="unitHint"></p>
 
-      <div class="form-group">
-        <div class="label-row">
-          <label for="customNote">ちょっとした要望（任意）</label>
-          <button type="button" class="btn-text-danger" onclick="clearCustomNote()" style="text-decoration:none;">クリア</button>
-        </div>
-        <input type="text" id="customNote" placeholder="例：お菓子や部活の話題で、少し優しめで、など（空欄でOK）">
-        <div class="quick-chips">
-          <span class="quick-chips-label">ワンタップ追加：</span>
-          <button type="button" class="chip-btn" onclick="appendChip('部活や学校行事の話題で')">＋部活・学校行事</button>
-          <button type="button" class="chip-btn" onclick="appendChip('お菓子や買い物の話題で')">＋お菓子・買い物</button>
-          <button type="button" class="chip-btn" onclick="appendChip('中1でも解ける優しめな難易度で')">＋優しめ</button>
-          <button type="button" class="chip-btn" onclick="appendChip('図を使わず文章だけで状況が浮かぶ問題で')">＋図なし・文章のみ</button>
-          <button type="button" class="chip-btn" onclick="appendChip('直感と答えがズレて驚く問題で')">＋意外なオチ</button>
-        </div>
-      </div>
-
-      <button id="generateBtn" class="btn-main" onclick="generateProblems()">
-        ✨ 問題を作成する（5問）
-      </button>
-
-      <div class="ng-section">
-        <details id="ngDetails">
-          <summary id="ngSummary">🚫 出題済み・除外ネタの管理（現在 0 件を自動除外中）</summary>
-          <div class="ng-header-row">
-            <span style="color: var(--subtext);">登録された問題と似たトリックは自動的に除外されます。</span>
-            <button type="button" class="btn-text-danger" onclick="resetNgList()">初期状態に戻す</button>
-          </div>
-          <div id="ngTagsContainer" class="ng-tags"></div>
-          <div class="add-ng-row">
-            <input type="text" id="newNgInput" placeholder="除外したい過去ネタを入力（Enterキーで追加）">
-            <button type="button" class="btn-sub" onclick="addManualNg()">＋追加</button>
-          </div>
-        </details>
-      </div>
-    </div>
-
-    <div id="printBar" class="results-toolbar" hidden>
-      <span id="pickCount">選択中：0問</span>
+  <p class="label">問題数</p>
+  <section class="glass count-panel" aria-label="問題数">
+    <div class="count-row">
+      <button type="button" class="stepper" id="minus" aria-label="減らす">−</button>
       <div>
-        <button type="button" class="btn-text-danger" style="text-decoration:none;" onclick="toggleAllDetails(true)">解説をすべて開く</button> /
-        <button type="button" class="btn-text-danger" style="text-decoration:none;" onclick="toggleAllDetails(false)">すべて閉じる</button>
+        <div class="big-num" aria-hidden="true"><div class="roll" id="roll"></div></div><span class="sr-only" id="countLive" aria-live="polite" aria-atomic="true">5問</span>
+        <div class="count-unit">問</div>
       </div>
-      <div class="print-bar">
-        <span>🖨 PDF用：</span>
-        <button type="button" class="btn-sub" onclick="toggleAllPdfSelect(true)">すべて選択</button>
-        <button type="button" class="btn-sub" onclick="toggleAllPdfSelect(false)">すべて解除</button>
-        <button type="button" class="btn-sub" onclick="clearAllResults()">結果をすべて消す</button>
-        <label class="pdf-check"><input type="checkbox" id="pdfIncludeAnswers"> 解答ページも入れる</label>
-        <button type="button" class="btn-print" id="btnMakePdf" onclick="printSelectedProblems()">🖨 選択した問題をPDFにする</button>
-      </div>
+      <button type="button" class="stepper" id="plus" aria-label="増やす">＋</button>
     </div>
-    <div id="resultsContainer"></div>
+    <div class="seg" id="seg" role="radiogroup" aria-label="問題数プリセット">
+      <div class="thumb" id="segThumb"></div>
+      <button type="button" data-n="3" role="radio" aria-checked="false">3問</button>
+      <button type="button" data-n="5" class="on" role="radio" aria-checked="true">5問</button>
+      <button type="button" data-n="10" role="radio" aria-checked="false">10問</button>
+    </div>
+    <div class="seg-sub"><span>導入・確認用</span><span>おすすめ・小テスト</span><span>演習プリント用</span></div>
+  </section>
+
+  <p class="label">くわしく</p>
+  <section class="glass list">
+    <div class="row-wrap">
+      <button type="button" class="row" id="reqRow" aria-expanded="false">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+        要望
+        <span class="val" id="reqVal">なし</span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+      <div class="expand" id="reqExpand" inert><div class="expand-in">
+        <input class="field" id="reqInput" aria-label="要望" type="text" placeholder="例：お菓子や部活の話題で、少し優しめで、など（空欄でOK）" autocomplete="off">
+        <div class="chips" id="chips"></div>
+        <button type="button" class="req-clear" id="reqClear" disabled>要望をクリア</button>
+      </div></div>
+    </div>
+    <div class="row-wrap">
+      <button type="button" class="row" id="ngRow" aria-expanded="false">
+        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/></svg></span>
+        除外ネタ
+        <span class="val" id="ngVal">0件</span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+      <div class="expand" id="ngExpand" inert><div class="expand-in">
+        <div class="tags" id="ngTags"></div>
+        <p class="empty" id="ngEmpty">登録された問題と似たトリックは自動的に除外されます。</p>
+        <div class="add-row">
+          <input class="field" id="ngInput" aria-label="除外したいネタ" type="text" placeholder="除外したい過去ネタを入力（Enterキーで追加）" autocomplete="off">
+          <button type="button" class="add-btn" id="ngAdd">追加</button>
+        </div>
+        <button type="button" class="ng-reset" id="ngReset" disabled>初期状態に戻す</button>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="results" aria-label="結果">
+    <div class="res-head" id="resHead"><h2>できました</h2><span id="pickInfo"></span></div>
+    <section class="glass pdf-bar">
+      <div class="pdf-row">
+        <div>解答ページ<div class="sub">解説つきで入れる</div></div>
+        <button type="button" class="switch" id="ansSwitch" role="switch" aria-checked="false" aria-label="解答ページを入れる"></button>
+      </div>
+      <div class="pdf-row">
+        <div>選択</div>
+        <div style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+          <button type="button" class="mini" id="pickAll">すべて</button>
+          <button type="button" class="mini" id="pickNone">解除</button>
+          <button type="button" class="mini" id="clearRes">結果を消す</button>
+        </div>
+      </div>
+      <div class="pdf-row">
+        <div>解説</div>
+        <div style="margin-left:auto;display:flex;gap:10px">
+          <button type="button" class="mini" id="openAll">すべて開く</button>
+          <button type="button" class="mini" id="closeAll">すべて閉じる</button>
+        </div>
+      </div>
+      <button type="button" class="pdf-btn" id="pdfBtn">PDFにする</button>
+    </section>
+    <div id="cards"></div>
+  </section>
+</main>
+
+<div class="dock">
+  <button type="button" class="gen" id="genBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M12 12v6M9 15h6"/></svg>
+    つくる<span class="n" id="genN">5問</span>
+  </button>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="生成中" aria-hidden="true" inert>
+  <div class="glass gen-card">
+    <div class="pulse-orb"></div>
+    <p class="gen-phase" id="genPhase" aria-live="polite">考えています</p>
+    <div class="gen-dots" id="genDots"><i></i><i></i><i></i></div>
+    <p class="gen-key"><span id="genKey">みほさんのGeminiで考え中…</span><br>画面を閉じずにお待ちください<span id="genNote"></span></p>
   </div>
+</div>
 
-  <div id="printSheet" aria-hidden="true"></div>
-  <div id="pdfSheet" aria-hidden="true"></div>
-  <div id="pdfReady" class="pdf-ready" hidden>
-    <a id="pdfOpenLink" href="#" target="_blank" rel="noopener">📄 PDFができました（タップして開く・保存する）</a>
-    <button type="button" id="pdfReadyClose" aria-label="閉じる">×</button>
+<div class="toast" id="toast" role="status" aria-live="polite" inert>
+  <svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg><span id="toastMsg"></span><button type="button" class="undo" id="toastUndo" hidden>元に戻す</button>
+</div>
+
+<div class="sheet-wrap" id="copySheet" aria-hidden="true" inert>
+  <div class="glass sheet" role="menu" aria-modal="true" aria-label="コピー">
+    <button type="button" data-copy="adopt" role="menuitem">コピーして採用<small id="adoptSmall">問題＋ヒントをコピーし、次回から同系統を除外</small></button>
+    <button type="button" data-copy="q" role="menuitem">問題のみ<small id="qSmall">タイトル＋問題＋ヒント</small></button>
+    <button type="button" data-copy="a" role="menuitem">答え＋解説</button>
+    <button type="button" data-copy="all" role="menuitem">問題〜解説を一括</button>
+    <button type="button" class="cancel" data-copy="cancel" role="menuitem">キャンセル</button>
   </div>
+</div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite">
-    <span id="toastMsg">コピーしました！</span>
-    <button type="button" id="toastUndoBtn" class="toast-undo-btn" style="display:none;">元に戻す</button>
+<div class="sheet-wrap" id="pdfSheet" aria-hidden="true" inert>
+  <div class="glass pdf-prev" role="dialog" aria-modal="true" aria-label="PDFプレビュー" tabindex="-1">
+    <div id="pdfPages"></div>
+    <p class="pdf-prev-note" id="pdfPrevNote"></p>
+    <button type="button" class="pdf-btn" id="pdfMakeBtn">PDFを作成して共有・保存</button>
+    <button type="button" class="pdf-btn" id="pdfClose" style="background:var(--fill);color:var(--label);box-shadow:none">閉じる</button>
   </div>
+</div>
 
-  <script>
-    // ★手順2で発行したGASのウェブアプリURLをここに貼り付けてください
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyVnBRuWmSnW3F0JggDowRGUROb7RmX_FKxxfNTIHgNngc6-CGWDOkX3mWp4sMj7iyD/exec";
+<div id="printSheet" aria-hidden="true"></div>
+<div id="pdfRenderHost" aria-hidden="true"></div>
+<div id="pdfReady" class="pdf-ready" hidden>
+  <a id="pdfOpenLink" href="#" target="_blank" rel="noopener">📄 PDFができました（タップして開く・保存する）</a>
+  <button type="button" id="pdfReadyClose" aria-label="閉じる">×</button>
+</div>
 
-    // 除外リストの初期値は空白（空配列）。保存キーを v2 に変更し、
-    // 旧バージョンで自動登録されていた初期ネタが残らないようにしている
-    let runSeq = 0;
-    const NG_STORAGE_KEY = "math_puzzle_ng_list_v2";
-    const LEGACY_NG_STORAGE_KEY = "math_puzzle_ng_list";
-    const DEFAULT_NG_LIST = [];
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
-    const CALC_CATEGORY_VALUE = "計算問題（文章題ではなく、数式のみで答える純粋な計算問題。日常の場面や物語の設定は一切使わない）";
+/* 本番データ（単元value・形式指示は本番と一字一句同一。表示名のみ短縮） */
+const GAS_WEB_APP_URL="https://script.google.com/macros/s/AKfycbyVnBRuWmSnW3F0JggDowRGUROb7RmX_FKxxfNTIHgNngc6-CGWDOkX3mWp4sMj7iyD/exec";
+const CALC_CATEGORY_VALUE="計算問題（文章題ではなく、数式のみで答える純粋な計算問題。日常の場面や物語の設定は一切使わない）";
+const FORMAT_INSTRUCTIONS={
+  calculation:"【最優先・問題形式の指定】文章題は禁止です。全問、純粋な計算問題（数式を解く問題）にしてください。問題文は「次の計算をしなさい。」程度の最小限の指示と数式だけで構成し、日常の場面・物語・買い物・人数・速さなどの設定文や、単位のついた文章題は一切入れないでください。出題範囲は中学校数学の計算（正負の数、四則演算、分数・小数、累乗、文字式、一次方程式、平方根、式の展開・因数分解など）から選んでください。答えは数値・分数・文字式など計算結果のみとし、解説は計算の手順を簡潔に示してください。",
+  word:"【問題形式の指定】文章や日常の場面を使った、ひらめきで解ける問題にしてください。",
+  mixed:"",
+};
+const UNITS={
+  calculation:{label:"単元（計算）",groups:[
+    [null,[["おまかせ","中学数学の計算全般から、単元が偏らないように出題します",CALC_CATEGORY_VALUE]]],
+    ["中学1年",[["正負の四則","例：(-3) + 5 × (-2) のような、正負の数と四則演算の計算","計算問題（中学1年「正の数・負の数」の四則計算のみ。文章題は禁止、数式のみ）"],["文字式","例：x = -2 のときの式の値、一次式の加減乗除","計算問題（中学1年「文字式」の計算のみ。代入・一次式の加減乗除。文章題は禁止、数式のみ）"],["一次方程式","例：3(x - 2) = 7x + 4 のような一次方程式を解く計算","計算問題（中学1年「一次方程式」のみ。移項・かっこ・分数を含む。文章題は禁止、数式のみ）"]]],
+    ["中学2年",[["式の計算","例：多項式の加減、単項式の乗除","計算問題（中学2年「式の計算」のみ。多項式の加減・単項式の乗除。文章題は禁止、数式のみ）"],["連立方程式","例：2つの式から x, y を求める連立方程式の計算","計算問題（中学2年「連立方程式」のみ。加減法・代入法。文章題は禁止、数式のみ）"]]],
+    ["中学3年",[["展開・因数分解","例：(x + 3)(x - 5) の展開、x² - 7x + 12 の因数分解","計算問題（中学3年「多項式の展開・因数分解」のみ。文章題は禁止、数式のみ）"],["平方根","例：√12 × √3、有理化を含む平方根の計算","計算問題（中学3年「平方根」の計算のみ。文章題は禁止、数式のみ）"],["二次方程式","例：x² - 5x + 6 = 0 のような二次方程式を解く計算","計算問題（中学3年「二次方程式」のみ。因数分解・解の公式。文章題は禁止、数式のみ）"]]],
+  ]},
+  word:{label:"思考パターン",groups:[
+    [null,[["おまかせ","5つの思考パターンから重ならないようにバランスよく出題します","おまかせ（系統が被らないようにバランスよく選択）"]]],
+    ["① 視点の逆転",[["余事象・引き算","例：まともに数えず「全体から不要な部分を引く」ことで即答する問題","視点の逆転（余事象・引き算の発想：全体から不要な部分を引くことで1回の計算で解く）"],["逆算・ゴールから辿る","例：結果から操作を逆にたどって、はじめの数を求める問題","視点の逆転（逆算・ゴールから辿る：操作を逆に辿って元の数を求める）"]]],
+    ["② 小さな数で実験・周期性",[["規則性・周期","例：カレンダーや繰り返す数列の周期を見つけて大きな数でも一瞬で求まる問題","小さな数で実験・周期性の発見（規則性・周期：カレンダー・曜日・繰り返す数列や図形）"],["書き出しと一般化","例：最初の3〜4回を書き出すと法則が見え、文字式で表せる問題","小さな数で実験・周期性の発見（書き出しと一般化：小さい数で試して法則・文字式を見つける）"]]],
+    ["③ ずらしてまとめる",[["図形の移動・等積変形","例：バラバラに見える面積や長さを端に寄せて1つにまとめる問題","ずらしてまとめる（図形の移動・等積変形：バラバラの面積や長さを寄せて求める）"],["計算の工夫・ペア作り","例：1から100までの和をペアにして一瞬で求めるような工夫の問題","ずらしてまとめる（計算の工夫・ペア作り：ガウス算など組み合わせを変えて暗算する）"]]],
+    ["④ 直感のズレ・重なりの罠",[["重なり・ベン図","例：のりしろや重なった部分を二重に数えてしまう罠の問題","直感のズレ・重なりの罠（重なり・ベン図の整理：重複を二重に数えない集合や長さの問題）"],["割合・速さの落とし穴","例：往復の平均速度や「増えてから減る」割合の勘違いを突く問題","直感のズレ・重なりの罠（割合・速さの落とし穴：往復の平均速度・増減率の勘違いなど）"]]],
+    ["⑤ 基準からのズレ・天秤推理",[["仮平均・基準との差","例：仮の基準からのズレを集めて平均や合計を暗算で出す問題","基準からのズレ・天秤推理（仮平均・基準との差：基準値からのプラスマイナスで平均や合計を出す）"],["つり合い・条件推理","例：2つの条件の差や天秤のつり合いから推理する問題","基準からのズレ・天秤推理（つり合い・条件推理：天秤・消去算・条件の絞り込みパズル）"]]],
+  ]},
+  mixed:{label:"単元・テーマ（自動）",groups:[
+    [null,[["全範囲から自動","計算と思考力をバランスよく出題します","おまかせ（系統が被らないようにバランスよく選択）"]]],
+  ]},
+};
+/* 本番ワンタップ追加5種（表示名／実際に要望へ入る文） */
+const CHIPS=[
+  ["部活・学校行事","部活や学校行事の話題で"],
+  ["お菓子・買い物","お菓子や買い物の話題で"],
+  ["優しめ","中1でも解ける優しめな難易度で"],
+  ["図なし・文章のみ","図を使わず文章だけで状況が浮かぶ問題で"],
+  ["意外なオチ","直感と答えがズレて驚く問題で"]
+];
+const NG_KEY="math_puzzle_ng_list_v2"; /* 本番キー（既存の除外リストをそのまま引き継ぐ） */
+const LEGACY_NG_KEY="math_puzzle_ng_list";
+function loadNg(){
+  try{localStorage.removeItem(LEGACY_NG_KEY);}catch{} /* 旧キーの初期ネタは移行時に一度だけ削除（本番仕様） */
+  try{const v=JSON.parse(localStorage.getItem(NG_KEY));return Array.isArray(v)?v:[];}catch{return[];}
+}
+const state={type:"calculation",unit:"おまかせ",unitValue:CALC_CATEGORY_VALUE,count:5,ng:loadNg(),runSeq:0,qSeq:0};
+const reducedMQ=matchMedia("(prefers-reduced-motion: reduce)");
+const isReduced=()=>reducedMQ.matches;
 
-    // 問題形式ごとの生成指示。customNote に結合して GAS 側プロンプトへ渡す
-    const FORMAT_INSTRUCTIONS = {
-      calculation: "【最優先・問題形式の指定】文章題は禁止です。全問、純粋な計算問題（数式を解く問題）にしてください。問題文は「次の計算をしなさい。」程度の最小限の指示と数式だけで構成し、日常の場面・物語・買い物・人数・速さなどの設定文や、単位のついた文章題は一切入れないでください。出題範囲は中学校数学の計算（正負の数、四則演算、分数・小数、累乗、文字式、一次方程式、平方根、式の展開・因数分解など）から選んでください。答えは数値・分数・文字式など計算結果のみとし、解説は計算の手順を簡潔に示してください。",
-      word: "【問題形式の指定】文章や日常の場面を使った、ひらめきで解ける問題にしてください。",
-      mixed: ""
-    };
+/* ---------- トースト（元に戻す付き） ---------- */
+let toastTimer;
+function hideToast(){
+  const t=$("#toast"),u=$("#toastUndo");
+  t.classList.remove("show");t.inert=true;u.hidden=true;u.onclick=null;
+}
+function toast(msg,undo,kind){
+  $("#toastMsg").textContent=msg;
+  $("#toast").classList.toggle("warn",kind==="warn");
+  $("#toast svg path").setAttribute("d",kind==="warn"?"M12 5v9M12 18.5v.5":"m4.5 12.5 5 5 10-11");
+  const u=$("#toastUndo");
+  u.hidden=!undo;
+  u.onclick=undo?()=>{const fn=undo;hideToast();fn();}:null;
+  const t=$("#toast");t.inert=false;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,3200);
+}
+async function copyText(text,msg,undo){
+  try{await navigator.clipboard.writeText(text);}
+  catch{
+    const ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);
+    ta.select();const ok=document.execCommand("copy");ta.remove();
+    if(!ok){toast("コピーできませんでした",null,"warn");return false;}
+  }
+  toast(msg,undo);
+  return true;
+}
 
-    // STEP 2 の選択肢は STEP 1（出題タイプ）に連動して切り替わる。
-    // value はそのまま GAS 側プロンプトへ渡る出題指示文。
-    const CATEGORY_SETS = {
-      calculation: {
-        label: "出題する単元（計算）",
-        groups: [
-          { group: null, options: [
-            { value: CALC_CATEGORY_VALUE, label: "おまかせ（全単元からバランスよく）", hint: "中学数学の計算全般から、単元が偏らないように出題します" }
-          ]},
-          { group: "中学1年", options: [
-            { value: "計算問題（中学1年「正の数・負の数」の四則計算のみ。文章題は禁止、数式のみ）", label: "正の数・負の数の四則計算", hint: "例：(-3) + 5 × (-2) のような、正負の数と四則演算の計算" },
-            { value: "計算問題（中学1年「文字式」の計算のみ。代入・一次式の加減乗除。文章題は禁止、数式のみ）", label: "文字式の計算（代入・一次式）", hint: "例：x = -2 のときの式の値、一次式の加減乗除" },
-            { value: "計算問題（中学1年「一次方程式」のみ。移項・かっこ・分数を含む。文章題は禁止、数式のみ）", label: "一次方程式（移項・かっこ・分数）", hint: "例：3(x - 2) = 7x + 4 のような一次方程式を解く計算" }
-          ]},
-          { group: "中学2年", options: [
-            { value: "計算問題（中学2年「式の計算」のみ。多項式の加減・単項式の乗除。文章題は禁止、数式のみ）", label: "式の計算（多項式・単項式）", hint: "例：多項式の加減、単項式の乗除" },
-            { value: "計算問題（中学2年「連立方程式」のみ。加減法・代入法。文章題は禁止、数式のみ）", label: "連立方程式（加減法・代入法）", hint: "例：2つの式から x, y を求める連立方程式の計算" }
-          ]},
-          { group: "中学3年", options: [
-            { value: "計算問題（中学3年「多項式の展開・因数分解」のみ。文章題は禁止、数式のみ）", label: "多項式の展開・因数分解", hint: "例：(x + 3)(x - 5) の展開、x² - 7x + 12 の因数分解" },
-            { value: "計算問題（中学3年「平方根」の計算のみ。文章題は禁止、数式のみ）", label: "平方根（ルート）の計算", hint: "例：√12 × √3、有理化を含む平方根の計算" },
-            { value: "計算問題（中学3年「二次方程式」のみ。因数分解・解の公式。文章題は禁止、数式のみ）", label: "二次方程式（因数分解・解の公式）", hint: "例：x² - 5x + 6 = 0 のような二次方程式を解く計算" }
-          ]}
-        ]
-      },
-      word: {
-        label: "鍛えたい思考パターン",
-        groups: [
-          { group: null, options: [
-            { value: "おまかせ（系統が被らないようにバランスよく選択）", label: "おまかせ（全パターンからバランスよく）", hint: "5つの思考パターンから重ならないようにバランスよく出題します" }
-          ]},
-          { group: "① 視点の逆転", options: [
-            { value: "視点の逆転（余事象・引き算の発想：全体から不要な部分を引くことで1回の計算で解く）", label: "余事象・引き算の発想", hint: "例：まともに数えず「全体から不要な部分を引く」ことで即答する問題" },
-            { value: "視点の逆転（逆算・ゴールから辿る：操作を逆に辿って元の数を求める）", label: "逆算・ゴールから辿る", hint: "例：結果から操作を逆にたどって、はじめの数を求める問題" }
-          ]},
-          { group: "② 小さな数で実験・周期性", options: [
-            { value: "小さな数で実験・周期性の発見（規則性・周期：カレンダー・曜日・繰り返す数列や図形）", label: "規則性・周期の発見", hint: "例：カレンダーや繰り返す数列の周期を見つけて大きな数でも一瞬で求まる問題" },
-            { value: "小さな数で実験・周期性の発見（書き出しと一般化：小さい数で試して法則・文字式を見つける）", label: "書き出しと一般化", hint: "例：最初の3〜4回を書き出すと法則が見え、文字式で表せる問題" }
-          ]},
-          { group: "③ ずらしてまとめる", options: [
-            { value: "ずらしてまとめる（図形の移動・等積変形：バラバラの面積や長さを寄せて求める）", label: "図形の移動・等積変形", hint: "例：バラバラに見える面積や長さを端に寄せて1つにまとめる問題" },
-            { value: "ずらしてまとめる（計算の工夫・ペア作り：ガウス算など組み合わせを変えて暗算する）", label: "計算の工夫・ペア作り", hint: "例：1から100までの和をペアにして一瞬で求めるような工夫の問題" }
-          ]},
-          { group: "④ 直感のズレ・重なりの罠", options: [
-            { value: "直感のズレ・重なりの罠（重なり・ベン図の整理：重複を二重に数えない集合や長さの問題）", label: "重なり・ベン図の整理", hint: "例：のりしろや重なった部分を二重に数えてしまう罠の問題" },
-            { value: "直感のズレ・重なりの罠（割合・速さの落とし穴：往復の平均速度・増減率の勘違いなど）", label: "割合・速さの落とし穴", hint: "例：往復の平均速度や「増えてから減る」割合の勘違いを突く問題" }
-          ]},
-          { group: "⑤ 基準からのズレ・天秤推理", options: [
-            { value: "基準からのズレ・天秤推理（仮平均・基準との差：基準値からのプラスマイナスで平均や合計を出す）", label: "仮平均・基準との差", hint: "例：仮の基準からのズレを集めて平均や合計を暗算で出す問題" },
-            { value: "基準からのズレ・天秤推理（つり合い・条件推理：天秤・消去算・条件の絞り込みパズル）", label: "つり合い・条件推理", hint: "例：2つの条件の差や天秤のつり合いから推理する問題" }
-          ]}
-        ]
-      },
-      mixed: {
-        label: "単元・テーマ（ミックスでは自動）",
-        groups: [
-          { group: null, options: [
-            { value: "おまかせ（系統が被らないようにバランスよく選択）", label: "ミックス（全範囲からバランスよく出題）", hint: "計算と思考力をバランスよく出題します" }
-          ]}
-        ]
-      }
-    };
-
-    const CATEGORY_HINTS = {};
-    Object.values(CATEGORY_SETS).forEach(set => {
-      set.groups.forEach(g => g.options.forEach(o => { if (!(o.value in CATEGORY_HINTS)) CATEGORY_HINTS[o.value] = o.hint; }));
-    });
-
-    function rebuildCategories(format) {
-      const select = document.getElementById("category");
-      const label = document.getElementById("categoryLabel");
-      const set = CATEGORY_SETS[format] || CATEGORY_SETS.mixed;
-      label.innerHTML = '<span class="step-badge">STEP 2</span>' + set.label;
-      select.innerHTML = "";
-      set.groups.forEach(g => {
-        const addOption = (parent) => {
-          g.options.forEach(o => {
-            const opt = document.createElement("option");
-            opt.value = o.value;
-            opt.textContent = o.label;
-            parent.appendChild(opt);
-          });
-        };
-        if (g.group) {
-          const og = document.createElement("optgroup");
-          og.label = g.group;
-          addOption(og);
-          select.appendChild(og);
-        } else {
-          addOption(select);
-        }
-      });
-      select.disabled = (format === "mixed");
-      updateCategoryHint();
-      if (format === "mixed") {
-        document.getElementById("categoryHint").textContent = "計算と思考力をバランスよく出題します";
-      }
-    }
-
-    function updateGenerateBtnLabel() {
-      const btn = document.getElementById("generateBtn");
-      const count = document.getElementById("count").value;
-      btn.textContent = `✨ 問題を作成する（${count}問）`;
-    }
-
-    let toastTimer = null;
-    let loadingInterval = null;
-
-    function updateCategoryHint() {
-      const select = document.getElementById("category");
-      const hintEl = document.getElementById("categoryHint");
-      hintEl.textContent = CATEGORY_HINTS[select.value] || "";
-    }
-
-    function selectFormat(format) {
-      document.getElementById("problemFormat").value = format;
-      document.querySelectorAll(".format-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.format === format);
-      });
-      rebuildCategories(format);
-    }
-
-    function selectCount(num) {
-      document.getElementById("count").value = String(num);
-      document.querySelectorAll(".segment-btn").forEach(btn => {
-        btn.classList.toggle("active", parseInt(btn.dataset.count, 10) === num);
-      });
-      updateGenerateBtnLabel();
-    }
-
-    function appendChip(text) {
-      const input = document.getElementById("customNote");
-      const current = input.value.trim();
-      if (current.includes(text)) return;
-      input.value = current ? `${current}、${text}` : text;
-      input.focus();
-    }
-
-    function clearCustomNote() {
-      document.getElementById("customNote").value = "";
-    }
-
-    function getNgList() {
-      // 旧キーのデータは初期値扱いにしない（移行時に一度だけ削除）
-      localStorage.removeItem(LEGACY_NG_STORAGE_KEY);
-      const saved = localStorage.getItem(NG_STORAGE_KEY);
-      if (!saved) {
-        return [...DEFAULT_NG_LIST];
-      }
-      try {
-        const parsed = JSON.parse(saved);
-        return Array.isArray(parsed) ? parsed : [...DEFAULT_NG_LIST];
-      } catch (e) {
-        return [...DEFAULT_NG_LIST];
-      }
-    }
-
-    function saveNgList(list) {
-      localStorage.setItem(NG_STORAGE_KEY, JSON.stringify(list));
-      renderNgTags();
-    }
-
-    function resetNgList() {
-      saveNgList([...DEFAULT_NG_LIST]);
-      showToast("除外リストを初期状態（空白）に戻しました");
-    }
-
-    function renderNgTags() {
-      const container = document.getElementById("ngTagsContainer");
-      const summary = document.getElementById("ngSummary");
-      const list = getNgList();
-      if (summary) {
-        summary.textContent = `🚫 出題済み・除外ネタの管理（現在 ${list.length} 件を自動除外中）`;
-      }
-      container.innerHTML = "";
-      list.forEach((item, index) => {
-        const span = document.createElement("span");
-        span.className = "ng-tag";
-        span.textContent = item;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = "×";
-        btn.title = `「${item}」を除外リストから外す`;
-        btn.setAttribute("aria-label", `${item}を削除`);
-        btn.onclick = () => {
-          const removedItem = item;
-          const updated = getNgList().filter((_, i) => i !== index);
-          saveNgList(updated);
-          syncCardAdoptionStates();
-          showToast(`「${removedItem}」を除外リストから外しました`, () => {
-            const restored = getNgList();
-            if (!restored.includes(removedItem)) {
-              restored.push(removedItem);
-              saveNgList(restored);
-              syncCardAdoptionStates();
-            }
-          });
-        };
-        span.appendChild(btn);
-        container.appendChild(span);
-      });
-    }
-
-    function addManualNg() {
-      const input = document.getElementById("newNgInput");
-      const val = input.value.trim();
-      if (!val) return;
-      const list = getNgList();
-      if (!list.includes(val)) {
-        list.push(val);
-        saveNgList(list);
-      }
-      input.value = "";
-      syncCardAdoptionStates();
-      showToast(`「${val}」を除外リストに追加しました`, () => {
-        saveNgList(getNgList().filter(item => item !== val));
-        syncCardAdoptionStates();
-      });
-    }
-
-    document.getElementById("newNgInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.isComposing) {
-        e.preventDefault();
-        addManualNg();
-      }
-    });
-
-    function toggleNgFromCard(tag, forceAdd = false) {
-      if (!tag) return;
-      const list = getNgList();
-      const exists = list.includes(tag);
-      if (forceAdd && exists) return;
-
-      if (exists && !forceAdd) {
-        const updated = list.filter(item => item !== tag);
-        saveNgList(updated);
-        syncCardAdoptionStates();
-        showToast(`「${tag}」の採用（除外登録）を解除しました`);
-      } else {
-        list.push(tag);
-        saveNgList(list);
-        syncCardAdoptionStates();
-        if (!forceAdd) {
-          showToast(`「${tag}」を出題済みに登録しました`, () => {
-            saveNgList(getNgList().filter(item => item !== tag));
-            syncCardAdoptionStates();
-          });
-        }
-      }
-    }
-
-    function syncCardAdoptionStates() {
-      const list = getNgList();
-      document.querySelectorAll(".problem-card").forEach(card => {
-        const tag = card.dataset.ngTag;
-        const isAdopted = tag && list.includes(tag);
-        card.classList.toggle("adopted", Boolean(isAdopted));
-        const toggleBtn = card.querySelector(".btn-adopt-toggle");
-        if (toggleBtn) {
-          toggleBtn.classList.toggle("is-adopted", Boolean(isAdopted));
-          toggleBtn.textContent = isAdopted ? "✓ 除外登録済み（クリックで解除）" : "🚫 次回から同系統を除外";
-        }
-      });
-    }
-
-    function renderLoadingSkeleton(count) {
-      const results = document.getElementById("resultsContainer");
-      const steps = [
-        "1/3 出題済みリストと照合し、被らないテーマを選定中...",
-        "2/3 2〜3分でスッキリ解ける問題文とヒントを作成中...",
-        "3/3 解答と解説に矛盾がないか検算中..."
-      ];
-      let stepIdx = 0;
-
-      let cardsHtml = `<div id="loadingBanner" class="status-banner">⏳ ${steps[0]}</div><div id="keyStatus" class="key-status">💭 みほさんのGeminiで考え中…</div><div class="key-status">生成中は画面を閉じずにお待ちください</div>`;
-      for (let i = 0; i < count; i++) {
-        cardsHtml += `
-          <div class="skeleton-card">
-            <div class="shimmer" style="width: 140px; height: 22px; margin-bottom: 12px; border-radius: 999px;"></div>
-            <div class="shimmer" style="width: 60%; height: 26px; margin-bottom: 14px;"></div>
-            <div class="shimmer" style="width: 100%; height: 84px; margin-bottom: 12px;"></div>
-            <div class="shimmer" style="width: 85%; height: 38px; margin-bottom: 12px;"></div>
-            <div class="shimmer" style="width: 100%; height: 68px;"></div>
-          </div>
-        `;
-      }
-      const loadingSec = document.createElement("div");
-      loadingSec.id = "loadingSection";
-      loadingSec.innerHTML = cardsHtml;
-      results.appendChild(loadingSec);
-
-      clearInterval(loadingInterval);
-      loadingInterval = setInterval(() => {
-        stepIdx = Math.min(stepIdx + 1, steps.length - 1);
-        const banner = document.getElementById("loadingBanner");
-        if (banner) banner.textContent = `⏳ ${steps[stepIdx]}`;
-      }, 4200);
-    }
-
-    function setKeyStatus(slot) {
-      const el = document.getElementById("keyStatus");
-      if (!el) return;
-      el.textContent = slot === "MAIN" ? "💭 たいちさんのGeminiで考え中…" : "💭 みほさんのGeminiで考え中…";
-    }
-
-    async function callGasWithRetry(payload) {
-      let lastError = null;
-      for (let attempt = 1; attempt <= 4; attempt++) {
-        try {
-          if (attempt > 1) {
-            const retryBtn = document.getElementById("generateBtn");
-            if (retryBtn) retryBtn.textContent = `混み合っているため再試行中...（${attempt}回目）`;
-            await new Promise(resolve => setTimeout(resolve, 3000 * attempt));
-          }
-          const gasUrl = GAS_WEB_APP_URL;
-          const response = await fetch(gasUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: (payload && payload.body ? payload.body : JSON.stringify(payload))
-          });
-          const helperResult = await response.json();
-          if (helperResult.status === "quota") {
-            const quotaErr = new Error(helperResult.message || "本日の利用上限に達しました");
-            quotaErr.code = "QUOTA";
-            throw quotaErr;
-          }
-          if (helperResult.status !== "success") {
-            throw new Error(helperResult.message || "生成エラーが発生しました");
-          }
-          return helperResult.data;
-        } catch (err) {
-          lastError = err;
-          if (err.code === "QUOTA") throw err;
-          const isTransient = /currently experiencing high demand|high demand|overloaded|model is overloaded|503|429|temporarily|try again later|service unavailable|resource exhausted|quota exceeded|rate limit|too many requests|internal error|bad gateway|gateway timeout|load failed|failed to fetch|networkerror|the operation was aborted/i.test(err.message || "");
-          if (!isTransient || attempt === 4) throw err;
-        }
-      }
-      throw lastError;
-    }
-
-    let wakeLockSentinel = null;
-    async function acquireWakeLock() {
-      try {
-        if ("wakeLock" in navigator) {
-          wakeLockSentinel = await navigator.wakeLock.request("screen");
-        }
-      } catch (e) { /* 非対応・拒否時は無視 */ }
-    }
-    function releaseWakeLock() {
-      try { if (wakeLockSentinel) wakeLockSentinel.release(); } catch (e) {}
-      wakeLockSentinel = null;
-    }
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && document.getElementById("loadingSection")) {
-        acquireWakeLock();
-      }
-    });
-
-    async function generateProblems() {
-      const btn = document.getElementById("generateBtn");
-      const results = document.getElementById("resultsContainer");
-      const category = document.getElementById("category").value;
-      const count = parseInt(document.getElementById("count").value, 10);
-      const customNote = document.getElementById("customNote").value.trim();
-      const problemFormat = document.getElementById("problemFormat").value;
-      const formatInstruction = FORMAT_INSTRUCTIONS[problemFormat] || "";
-
-      // 計算問題モードでは、系統が「おまかせ」のままでも計算問題として出題させる
-      let effectiveCategory = category;
-      if (problemFormat === "calculation" && category.startsWith("おまかせ")) {
-        effectiveCategory = CALC_CATEGORY_VALUE;
-      }
-      // 形式の指示は GAS 側プロンプトに渡る customNote の先頭に結合して最優先で効かせる
-      const effectiveCustomNote = [formatInstruction, customNote].filter(Boolean).join(" ");
-
-      btn.disabled = true;
-      acquireWakeLock();
-      btn.textContent = count >= 10 ? "ひらめき問題を考案＆検算中...（10問は1〜2分ほどかかる場合があります）" : "ひらめき問題を考案＆検算中...（1〜2分かかる場合があります）";
-      renderLoadingSkeleton(count);
-
-      const requestBody = {
-        category: effectiveCategory,
-        count: count,
-        ngList: getNgList(),
-        customNote: effectiveCustomNote,
-        problemFormat: problemFormat,
-        formatInstruction: formatInstruction
+/* ---------- タイプ・単元（ヒント付き） ---------- */
+function renderUnits(){
+  const set=UNITS[state.type];
+  $("#unitLabel").textContent=set.label;
+  const box=$("#units");box.innerHTML="";
+  let first=true;
+  set.groups.forEach(([g,items])=>{
+    if(g){const s=document.createElement("span");s.className="unit-group";s.textContent=g;box.appendChild(s);}
+    items.forEach(([u,hint,value])=>{
+      const b=document.createElement("button");
+      b.type="button";b.className="unit";b.textContent=u;b.setAttribute("role","radio");
+      const on=first;first=false;
+      if(on){b.classList.add("on");state.unit=u;state.unitValue=value;$("#unitHint").textContent=hint;}
+      b.setAttribute("aria-checked",on);
+      b.disabled=state.type==="mixed"; /* 本番はミックス時セレクト無効 */
+      b.style.animationDelay=(isReduced()?0:Math.min(box.querySelectorAll(".unit").length,5)*30)+"ms";
+      b.onclick=()=>{
+        $$(".unit").forEach(x=>{x.classList.remove("on");x.setAttribute("aria-checked","false")});
+        b.classList.add("on");b.setAttribute("aria-checked","true");state.unit=u;state.unitValue=value;
+        $("#unitHint").textContent=hint;
+        b.scrollIntoView({behavior:isReduced()?"auto":"smooth",inline:"center",block:"nearest"});
       };
-      const callWithSlot = (keySlot) => callGasWithRetry({
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ ...requestBody, keySlot })
-      });
+      box.appendChild(b);
+    });
+  });
+  box.scrollLeft=0;
+}
+$$(".type").forEach(b=>b.onclick=()=>{
+  if(state.type===b.dataset.type)return;
+  $$(".type").forEach(x=>{x.classList.remove("on");x.setAttribute("aria-checked","false")});
+  b.classList.add("on");b.setAttribute("aria-checked","true");
+  state.type=b.dataset.type;document.body.dataset.type=state.type;renderUnits();
+});
 
-      try {
-        let problems;
-        try {
-          problems = await callWithSlot("GF");
-        } catch (firstErr) {
-          if (!firstErr || firstErr.code !== "QUOTA") throw firstErr;
-          setKeyStatus("MAIN");
-          problems = await callWithSlot("MAIN");
-        }
+/* ---------- 問題数（3/5/10プリセット＋ステッパーで1〜20） ---------- */
+const roll=$("#roll");
+for(let i=1;i<=20;i++){const s=document.createElement("span");s.textContent=i;roll.appendChild(s);}
+function setCount(n){
+  state.count=Math.min(20,Math.max(1,n));
+  roll.style.transform=`translateY(${-(state.count-1)*88}px)`;
+  $("#minus").disabled=state.count<=1;
+  $("#plus").disabled=state.count>=20;
+  $("#genN").textContent=state.count+"問";$("#countLive").textContent=state.count+"問";
+  const segVals=[3,5,10],idx=segVals.indexOf(state.count);
+  $$("#seg button").forEach(b=>{const on=+b.dataset.n===state.count;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);});
+  const th=$("#segThumb");
+  th.style.opacity=idx<0?0:1;
+  if(idx>=0){
+    if(state._segIdx!==undefined&&state._segIdx<0){
+      th.style.transition="none";th.style.transform=`translateX(${idx*100}%)`;void th.offsetWidth;th.style.transition="";
+    }else th.style.transform=`translateX(${idx*100}%)`;
+  }
+  state._segIdx=idx;
+}
+$("#minus").onclick=()=>setCount(state.count-1);
+$("#plus").onclick=()=>setCount(state.count+1);
+$$("#seg button").forEach(b=>b.onclick=()=>setCount(+b.dataset.n));
 
-        clearInterval(loadingInterval);
-        renderProblems(problems);
-      } catch (err) {
-        clearInterval(loadingInterval);
-        const isQuota = err && err.code === "QUOTA";
-        (document.getElementById("loadingSection") || results).innerHTML = `
-          <div class="error-panel">
-            <h4>${isQuota ? "⚠️ 本日の利用上限に達しました" : "⚠️ 問題の生成中に通信エラーが発生しました"}</h4>
-            <p style="margin:0 0 12px; font-size:0.9rem;">${isQuota ? "みほさん・たいちさん両方のGeminiの本日分を使い切ってしまいました。日付が変わると、また使えるようになります。" : "AIサーバーが一時的に混み合っている可能性があります。数秒待ってから、もう一度「ひらめき問題を生成する」を押してお試しください。"}</p>
-            <button type="button" class="btn-sub" onclick="generateProblems()">🔄 もう一度試す</button>
-            <details>
-              <summary>管理者向けのエラー詳細・設定確認</summary>
-              <p style="margin:8px 0 0;">エラー内容：${escapeHtml(err.message || "不明なエラー")}<br>※何度も発生する場合は、GASのウェブアプリURL設定やデプロイ時のアクセス権限（「全員」）をご確認ください。</p>
-            </details>
-          </div>
-        `;
-      } finally {
-        releaseWakeLock();
-        btn.disabled = false;
-        updateGenerateBtnLabel();
-      }
+/* ---------- 折りたたみ ---------- */
+function wireRow(rowId,expId){
+  const row=$(rowId),exp=$(expId);
+  row.onclick=()=>{
+    const open=row.classList.toggle("open");
+    row.setAttribute("aria-expanded",open);
+    exp.inert=!open;
+    exp.style.maxHeight=open?exp.scrollHeight+"px":"0";
+  };
+}
+wireRow("#reqRow","#reqExpand");wireRow("#ngRow","#ngExpand");
+function refreshExpand(exp){if(exp.style.maxHeight&&exp.style.maxHeight!=="0px")exp.style.maxHeight=exp.scrollHeight+"px";}
+
+/* ---------- 要望（チップは本番同様、文を入力欄へ追加／再タップで外す） ---------- */
+const reqInput=$("#reqInput");
+CHIPS.forEach(([label,phrase])=>{
+  const b=document.createElement("button");
+  b.type="button";b.className="chip";b.textContent="＋"+label;b.dataset.phrase=phrase;b.dataset.label=label;b.setAttribute("aria-pressed","false");
+  b.onclick=()=>{
+    const cur=reqInput.value.trim();
+    if(cur.includes(phrase)){
+      reqInput.value=cur.replace(phrase,"").replace(/\s*、\s*、\s*/g,"、").replace(/^、|、$/g,"").trim();
+    }else{
+      reqInput.value=cur?cur+"、"+phrase:phrase;
     }
+    syncReq();refreshExpand($("#reqExpand"));
+  };
+  $("#chips").appendChild(b);
+});
+function syncReq(){
+  $$("#chips .chip").forEach(b=>{
+    const on=reqInput.value.includes(b.dataset.phrase);
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);
+    b.textContent=(on?"✓":"＋")+b.dataset.label;
+  });
+  $("#reqVal").textContent=reqInput.value.trim()||"なし";
+  $("#reqClear").disabled=!reqInput.value;
+}
+reqInput.addEventListener("input",syncReq);
+$("#reqClear").onclick=()=>{if(!reqInput.value)return;reqInput.value="";syncReq();toast("要望をクリアしました");};
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function toggleAllDetails(openState) {
-      document.querySelectorAll("details.answer-details").forEach(d => {
-        d.open = openState;
-      });
-    }
-
-    function renderProblems(problems) {
-      const container = document.getElementById("resultsContainer");
-      document.getElementById("loadingSection")?.remove();
-
-      if (!Array.isArray(problems) || problems.length === 0) return;
-
-      runSeq += 1;
-      const printBar = document.getElementById("printBar");
-      if (printBar) printBar.hidden = false;
-
-      const section = document.createElement("div");
-      section.className = "run-section";
-      const secHead = document.createElement("div");
-      secHead.className = "results-toolbar";
-      secHead.innerHTML = `<span>✨ ${runSeq}回目の生成：${problems.length}問を作成しました（問題文や解説はクリックして直接編集できます）</span>`;
-      section.appendChild(secHead);
-      container.appendChild(section);
-
-      problems.forEach((p) => {
-        const card = document.createElement("div");
-        card.className = "problem-card";
-        card.dataset.ngTag = p.ngTag || "";
-
-        const header = document.createElement("div");
-        header.className = "card-header";
-
-        const badge = document.createElement("div");
-        badge.className = "badge";
-        badge.textContent = p.category;
-
-        const editGuide = document.createElement("span");
-        editGuide.className = "edit-guide";
-        editGuide.textContent = "✎ テキストをクリックして微調整可能";
-
-        header.appendChild(badge);
-        header.appendChild(editGuide);
-
-        const pdfLabel = document.createElement("label");
-        pdfLabel.className = "pdf-check";
-        const pdfCheck = document.createElement("input");
-        pdfCheck.type = "checkbox";
-        pdfCheck.className = "pdf-select";
-        pdfCheck.checked = true;
-        pdfLabel.appendChild(pdfCheck);
-        pdfLabel.appendChild(document.createTextNode("PDFに入れる"));
-        header.appendChild(pdfLabel);
-
-        const title = document.createElement("h3");
-        title.className = "problem-title editable";
-        title.contentEditable = "true";
-        title.textContent = p.title;
-
-        const qBox = document.createElement("div");
-        qBox.className = "question-box editable";
-        qBox.contentEditable = "true";
-        qBox.textContent = p.question;
-
-        const hWrapper = document.createElement("div");
-        hWrapper.className = "hint-wrapper";
-
-        const hText = document.createElement("div");
-        hText.className = "hint-text editable";
-        hText.contentEditable = "true";
-        hText.textContent = p.hint;
-
-        const hLabel = document.createElement("label");
-        hLabel.className = "hint-toggle-label";
-        const hCheck = document.createElement("input");
-        hCheck.type = "checkbox";
-        hCheck.checked = true;
-        hCheck.onchange = () => {
-          hWrapper.classList.toggle("excluded", !hCheck.checked);
-        };
-        hLabel.appendChild(hCheck);
-        hLabel.appendChild(document.createTextNode("ヒントを付ける"));
-
-        const hPrefix = document.createElement("span");
-        hPrefix.textContent = "💡 ヒント：";
-        hPrefix.style.fontWeight = "700";
-        hPrefix.style.whiteSpace = "nowrap";
-
-        hWrapper.appendChild(hPrefix);
-        hWrapper.appendChild(hText);
-        hWrapper.appendChild(hLabel);
-
-        const details = document.createElement("details");
-        details.className = "answer-details";
-        details.open = true;
-
-        const summary = document.createElement("summary");
-        summary.textContent = "答えと解説（検算用・クリックで開閉）";
-
-        const ansContent = document.createElement("div");
-        ansContent.className = "answer-content";
-
-        const ansRow = document.createElement("div");
-        ansRow.className = "answer-row editable";
-        ansRow.contentEditable = "true";
-        ansRow.textContent = p.answer;
-
-        const expRow = document.createElement("div");
-        expRow.className = "explanation-row editable";
-        expRow.contentEditable = "true";
-        expRow.textContent = p.explanation;
-
-        const ansLabel = document.createElement("div");
-        ansLabel.style.fontSize = "0.8rem";
-        ansLabel.style.color = "var(--subtext)";
-        ansLabel.textContent = "【答え】";
-
-        const expLabel = document.createElement("div");
-        expLabel.style.fontSize = "0.8rem";
-        expLabel.style.color = "var(--subtext)";
-        expLabel.style.marginTop = "6px";
-        expLabel.textContent = "【解き方・ひらめきのポイント】";
-
-        ansContent.appendChild(ansLabel);
-        ansContent.appendChild(ansRow);
-        ansContent.appendChild(expLabel);
-        ansContent.appendChild(expRow);
-
-        details.appendChild(summary);
-        details.appendChild(ansContent);
-
-        const getCurrentTexts = () => {
-          const curTitle = title.textContent.trim();
-          const curQ = qBox.textContent.trim();
-          const curHint = hText.textContent.trim();
-          const curAns = ansRow.textContent.trim();
-          const curExp = expRow.textContent.trim();
-          const includeHint = hCheck.checked;
-          return { curTitle, curQ, curHint, curAns, curExp, includeHint };
-        };
-
-        const primaryActionDiv = document.createElement("div");
-        primaryActionDiv.className = "card-actions-primary";
-
-        const copyAdoptBtn = document.createElement("button");
-        copyAdoptBtn.type = "button";
-        copyAdoptBtn.className = "btn-copy-adopt";
-        copyAdoptBtn.textContent = "📋 プリント用にコピーして採用（次回から同系統を除外）";
-        copyAdoptBtn.onclick = () => {
-          const { curTitle, curQ, curHint, includeHint } = getCurrentTexts();
-          const text = includeHint
-            ? `【プラス1問】${curTitle}\n${curQ}\n（ヒント：${curHint}）`
-            : `【プラス1問】${curTitle}\n${curQ}`;
-          const prevList = getNgList();
-          const wasAlreadyAdopted = prevList.includes(p.ngTag);
-          toggleNgFromCard(p.ngTag, true);
-          navigator.clipboard.writeText(text).then(() => {
-            showToast(
-              `問題${includeHint ? "＋ヒント" : ""}をコピーし、出題済みに登録しました！`,
-              !wasAlreadyAdopted ? () => {
-                saveNgList(getNgList().filter(item => item !== p.ngTag));
-                syncCardAdoptionStates();
-              } : null
-            );
-          });
-        };
-        primaryActionDiv.appendChild(copyAdoptBtn);
-
-        const secondaryActionDiv = document.createElement("div");
-        secondaryActionDiv.className = "card-actions-secondary";
-
-        const copyGroup = document.createElement("div");
-        copyGroup.className = "copy-group";
-
-        const copyQOnlyBtn = document.createElement("button");
-        copyQOnlyBtn.type = "button";
-        copyQOnlyBtn.className = "btn-sub";
-        copyQOnlyBtn.textContent = "📄 問題のみコピー";
-        copyQOnlyBtn.onclick = () => {
-          const { curTitle, curQ, curHint, includeHint } = getCurrentTexts();
-          const text = includeHint
-            ? `【プラス1問】${curTitle}\n${curQ}\n（ヒント：${curHint}）`
-            : `【プラス1問】${curTitle}\n${curQ}`;
-          copyText(text, `問題${includeHint ? "＋ヒント" : "のみ"}をコピーしました！`);
-        };
-
-        const copyABtn = document.createElement("button");
-        copyABtn.type = "button";
-        copyABtn.className = "btn-sub";
-        copyABtn.textContent = "💡 答え＋解説をコピー";
-        copyABtn.onclick = () => {
-          const { curAns, curExp } = getCurrentTexts();
-          copyText(`【答え】${curAns}\n【解説】\n${curExp}`, "答え＋解説をコピーしました！");
-        };
-
-        const copyAllBtn = document.createElement("button");
-        copyAllBtn.type = "button";
-        copyAllBtn.className = "btn-sub";
-        copyAllBtn.textContent = "📑 問題〜解説を一括コピー";
-        copyAllBtn.onclick = () => {
-          const { curTitle, curQ, curHint, curAns, curExp, includeHint } = getCurrentTexts();
-          const qPart = includeHint
-            ? `【プラス1問】${curTitle}\n${curQ}\n（ヒント：${curHint}）`
-            : `【プラス1問】${curTitle}\n${curQ}`;
-          copyText(`${qPart}\n\n【答え】${curAns}\n【解説】\n${curExp}`, "問題から解説まで一括コピーしました！");
-        };
-
-        copyGroup.appendChild(copyQOnlyBtn);
-        copyGroup.appendChild(copyABtn);
-        copyGroup.appendChild(copyAllBtn);
-
-        const adoptToggleBtn = document.createElement("button");
-        adoptToggleBtn.type = "button";
-        adoptToggleBtn.className = "btn-sub btn-adopt-toggle";
-        adoptToggleBtn.textContent = "🚫 次回から同系統を除外";
-        adoptToggleBtn.onclick = () => toggleNgFromCard(p.ngTag, false);
-
-        secondaryActionDiv.appendChild(copyGroup);
-        secondaryActionDiv.appendChild(adoptToggleBtn);
-
-        card.appendChild(header);
-        card.appendChild(title);
-        card.appendChild(qBox);
-        card.appendChild(hWrapper);
-        card.appendChild(details);
-        card.appendChild(primaryActionDiv);
-        card.appendChild(secondaryActionDiv);
-        section.appendChild(card);
-      });
-
-      syncCardAdoptionStates();
-      updatePickCount();
-    }
-
-    function copyText(text, customMsg) {
-      navigator.clipboard.writeText(text).then(() => {
-        showToast(customMsg || "プリント貼り付け用にコピーしました！");
-      });
-    }
-
-    function showToast(msg, undoCallback = null) {
-      const toast = document.getElementById("toast");
-      const msgEl = document.getElementById("toastMsg");
-      const undoBtn = document.getElementById("toastUndoBtn");
-
-      msgEl.textContent = msg;
-      if (typeof undoCallback === "function") {
-        undoBtn.style.display = "inline-block";
-        undoBtn.onclick = () => {
-          undoCallback();
-          toast.classList.remove("show");
-        };
-      } else {
-        undoBtn.style.display = "none";
-        undoBtn.onclick = null;
-      }
-
-      toast.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
-    }
-
-    function toggleAllPdfSelect(on) {
-      document.querySelectorAll(".pdf-select").forEach(cb => { cb.checked = on; });
-      updatePickCount();
-    }
-
-    function cardText(card, selector) {
-      const el = card.querySelector(selector);
-      if (!el) return "";
-      return (el.innerText || el.textContent || "").trim();
-    }
-
-    function collectSelectedItems() {
-    const cards = Array.from(document.querySelectorAll(".problem-card"))
-    .filter(c => { const cb = c.querySelector(".pdf-select"); return cb && cb.checked;});
-    if (cards.length === 0) return null;
-    return cards.map(card => {
-    const hintWrap = card.querySelector(".hint-wrapper");
-    const hintOn = hintWrap &&!hintWrap.classList.contains("excluded");
-    return {
-    title: cardText(card, ".problem-title"),
-    question: cardText(card, ".question-box"),
-    hint: hintOn? cardText(card, ".hint-text"): "",
-    answer: cardText(card, ".answer-row"),
-    explanation: cardText(card, ".explanation-row")
+/* ---------- 除外（保存・リセット・元に戻す） ---------- */
+function saveNg(){try{localStorage.setItem(NG_KEY,JSON.stringify(state.ng));}catch{}}
+function renderNg(skipSave){
+  if(!skipSave)saveNg();
+  const box=$("#ngTags");box.innerHTML="";
+  state.ng.forEach((t,i)=>{
+    const d=document.createElement("span");d.className="tag";
+    d.append(document.createTextNode(t));
+    const x=document.createElement("button");x.type="button";x.textContent="×";x.setAttribute("aria-label",t+"を外す");
+    x.onclick=()=>{
+      state.ng.splice(i,1);renderNg();
+      toast("「"+t+"」を除外リストから外しました",()=>{if(!state.ng.includes(t))state.ng.push(t);renderNg();});
     };
-    });
+    d.appendChild(x);box.appendChild(d);
+  });
+  $("#ngVal").textContent=state.ng.length+"件";
+  $("#ngReset").disabled=!state.ng.length;
+  refreshExpand($("#ngExpand"));
+  $$(".ng-btn").forEach(btn=>{
+    const ex=state.ng.includes(btn.dataset.tag);
+    btn.classList.toggle("on",ex);
+    btn.setAttribute("aria-pressed",ex);
+    btn.textContent=ex?"除外済み（解除）":"次回から除外";
+    const card=btn.closest(".card");if(card)card.classList.toggle("adopted",ex);
+  });
+}
+function addNg(v,quiet){
+  v=(v||"").trim();if(!v)return false;
+  if(state.ng.includes(v)){if(!quiet)toast("もう入っています",null,"warn");return false;}
+  state.ng.push(v);renderNg();
+  if(!quiet)toast("「"+v+"」を除外リストに追加しました",()=>{state.ng=state.ng.filter(t=>t!==v);renderNg();});
+  return true;
+}
+$("#ngAdd").onclick=()=>{addNg($("#ngInput").value);$("#ngInput").value="";};
+$("#ngInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("#ngAdd").click();}
+});
+$("#ngReset").onclick=()=>{
+  if(!state.ng.length){toast("除外リストを初期状態（空白）に戻しました");return;}
+  const prev=[...state.ng];state.ng=[];renderNg();
+  toast("除外リストを初期状態（空白）に戻しました",()=>{state.ng=prev;renderNg();});
+};
+
+/* ---------- 生成（本番GAS連携。リクエスト形式・鍵フォールバック・リトライは本番と同一） ---------- */
+const PHASES=["被らないテーマを選んでいます","問題とヒントを作っています","答えと解説を検算しています"];
+let generating=false;
+/* 本番同様、生成中は画面を眠らせない */
+let wakeLock=null;
+async function acquireWakeLock(){
+  try{
+    if(!("wakeLock" in navigator))return;
+    const sentinel=await navigator.wakeLock.request("screen");
+    if(!generating){try{sentinel.release();}catch{}return;} /* 生成終了後に解決したら保持しない */
+    if(wakeLock){try{wakeLock.release();}catch{}}
+    wakeLock=sentinel;
+  }catch{}
+}
+function releaseWakeLock(){try{wakeLock&&wakeLock.release();}catch{}wakeLock=null;}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&generating)acquireWakeLock();
+});
+/* 共有要素モーフィング: 生成ピルの位置・大きさから生成カードがFLIP展開する */
+function morphFromGen(){
+  const btn=$("#genBtn"),ov=$("#overlay"),card=ov.querySelector(".gen-card");
+  const from=btn.getBoundingClientRect();
+  ov.inert=false;ov.classList.add("show");ov.setAttribute("aria-hidden","false");
+  if(isReduced()||typeof card.animate!=="function")return;
+  const to=card.getBoundingClientRect();
+  if(!(to.width>0&&to.height>0))return;
+  btn.style.visibility="hidden";
+  const dx=(from.left+from.width/2)-(to.left+to.width/2);
+  const dy=(from.top+from.height/2)-(to.top+to.height/2);
+  card.animate([
+    {transform:`translate(${dx}px,${dy}px) scale(${from.width/to.width},${from.height/to.height})`,opacity:.9},
+    {transform:"translate(0,0) scale(1,1)",opacity:1}
+  ],{duration:460,easing:"cubic-bezier(.18,1.14,.32,1)"});
+  [...card.children].forEach((el,i)=>{if(typeof el.animate==="function")el.animate(
+    [{opacity:0,transform:"translateY(8px) scale(.96)"},{opacity:1,transform:"none"}],
+    {duration:280,delay:110+i*35,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});});
+}
+function escapeHtml(str){
+  return String(str)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;");
+}
+/* 生成中表示: 3ステップは本番と同じ4.2秒間隔。再試行・分割の案内は上書き表示する */
+let phaseTimer=null,phaseIdx=0,statusOverride=false;
+function setPhase(i){
+  const ph=$("#genPhase");ph.textContent=PHASES[i];
+  if(!isReduced())ph.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:240,easing:"cubic-bezier(.22,1,.36,1)"});
+  $$("#genDots i").forEach((d,j)=>d.classList.toggle("on",j<=i));
+}
+function startPhases(){
+  phaseIdx=0;statusOverride=false;setPhase(0);
+  clearInterval(phaseTimer);
+  phaseTimer=setInterval(()=>{
+    if(statusOverride||phaseIdx>=PHASES.length-1)return;
+    phaseIdx++;setPhase(phaseIdx);
+  },4200);
+}
+function stopPhases(){clearInterval(phaseTimer);phaseTimer=null;}
+function setGenStatus(text){
+  statusOverride=true;
+  const ph=$("#genPhase");ph.textContent=text;
+  if(!isReduced())ph.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:240,easing:"cubic-bezier(.22,1,.36,1)"});
+}
+function setKeyStatus(slot){
+  $("#genKey").textContent=slot==="MAIN"?"たいちさんのGeminiで考え中…":"みほさんのGeminiで考え中…";
+}
+/* 本番 callGasWithRetry の移植（最大4試行・一時的エラーのみ再試行・上限は即時throw）。
+   追加の安全策: 1リクエスト7分で待機を打ち切る（再試行はしない＝二重のクォータ消費を避ける）。
+   GASの実行上限（約6分）より長く取り、混雑時に成功する応答を途中で捨てない。
+   GAS側の処理自体は止まらない点に注意。 */
+const GAS_TIMEOUT_MS=420000;
+async function callGasWithRetry(body,onRetry){
+  let lastError=null;
+  for(let attempt=1;attempt<=4;attempt++){
+    let ctrl=null;
+    try{
+      if(attempt>1){
+        if(onRetry)onRetry(attempt);
+        await new Promise(resolve=>setTimeout(resolve,3000*attempt));
+      }
+      ctrl=("AbortController" in window)?new AbortController():null;
+      const timer=ctrl?setTimeout(()=>ctrl.abort(),GAS_TIMEOUT_MS):null;
+      let helperResult;
+      try{
+        const response=await fetch(GAS_WEB_APP_URL,{
+          method:"POST",
+          headers:{"Content-Type":"text/plain;charset=utf-8"},
+          body,
+          signal:ctrl?ctrl.signal:undefined
+        });
+        helperResult=await response.json();
+      }finally{
+        if(timer)clearTimeout(timer);
+      }
+      if(helperResult.status==="quota"){
+        const quotaErr=new Error(helperResult.message||"本日の利用上限に達しました");
+        quotaErr.code="QUOTA";
+        quotaErr.reason=helperResult.reason||"";
+        throw quotaErr;
+      }
+      if(helperResult.status!=="success"){
+        throw new Error(helperResult.message||"生成エラーが発生しました");
+      }
+      return helperResult.data;
+    }catch(err){
+      lastError=err;
+      if(err&&err.code==="QUOTA")throw err;
+      if(ctrl&&ctrl.signal.aborted){ /* 自前のタイムアウト起因のみ打ち切り。ブラウザ由来のAbortErrorは一時的エラーとして再試行 */
+        const timeoutErr=new Error("生成に時間がかかりすぎたため、待機を打ち切りました（サーバー側では処理が続いている場合があります）");
+        timeoutErr.code="TIMEOUT";
+        throw timeoutErr;
+      }
+      const isTransient=/currently experiencing high demand|high demand|overloaded|model is overloaded|503|429|temporarily|try again later|service unavailable|resource exhausted|quota exceeded|rate limit|too many requests|internal error|bad gateway|gateway timeout|load failed|failed to fetch|networkerror|the operation was aborted/i.test((err&&err.message)||"");
+      if(!isTransient||attempt===4)throw err;
     }
-
-function updatePickCount() {
-const n = document.querySelectorAll(".pdf-select:checked").length;
-const el = document.getElementById("pickCount");
-if (el) el.textContent = `選択中：${n}問`;
-const btn = document.getElementById("btnMakePdf");
-if (btn) btn.disabled = n === 0;
+  }
+  throw lastError;
 }
-
-function clearAllResults() {
-document.getElementById("resultsContainer").innerHTML = "";
-runSeq = 0;
-const printBar = document.getElementById("printBar");
-if (printBar) printBar.hidden = true;
-updatePickCount();
+function normalizeProblem(p){
+  p=p||{};
+  return{
+    category:String(p.category||""),
+    title:String(p.title||""),
+    question:String(p.question||""),
+    hint:String(p.hint||""),
+    answer:String(p.answer||""),
+    explanation:String(p.explanation||""),
+    ngTag:String(p.ngTag||"").trim()
+  };
 }
-
-function stripAnswerPrefix(a) {
-return String(a || "").replace(/^\s*?\s*[:：]?\s*/, "").trim();
+function showErrorCard(kind,opts){
+  opts=opts||{};
+  $("#results").style.display="block";
+  if(state.runSeq===0){$("#resHead").style.display="none";document.querySelector(".pdf-bar").style.display="none";}
+  const box=$("#cards");
+  const card=document.createElement("article");
+  card.className="glass error-card";
+  const quota=kind==="quota";
+  const partial=opts.partialCount>0||opts.continuation;
+  const lead=opts.partialCount>0
+    ?`${opts.partialCount}問は作成できました。残り${opts.remaining}問の作成に失敗しました。`
+    :(opts.continuation?`残り${opts.remaining}問の作成に失敗しました。`:"");
+  card.innerHTML=`<h3>${quota?"⚠️ 本日の利用上限に達しました":"⚠️ 問題の生成中に通信エラーが発生しました"}</h3>
+    <p>${lead}${quota?"みほさん・たいちさん両方のGeminiの本日分を使い切ってしまいました。日付が変わると、また使えるようになります。":"AIサーバーが一時的に混み合っている可能性があります。数秒待ってから、もう一度お試しください。"}</p>
+    <button type="button" class="retry-btn">${partial?`🔄 残り${opts.remaining}問をもう一度試す`:"🔄 もう一度試す"}</button>
+    <details><summary>管理者向けのエラー詳細・設定確認</summary>
+    <p>エラー内容：${escapeHtml(opts.detail||"不明なエラー")}${opts.reason?`<br>理由コード：${escapeHtml(opts.reason)}`:""}<br>※何度も発生する場合は、GASのウェブアプリURL設定やデプロイ時のアクセス権限（「全員」）をご確認ください。</p></details>`;
+  const retryBtn=card.querySelector(".retry-btn");
+  retryBtn.onclick=()=>{
+    if(generating)return;
+    card.remove();
+    if(opts.onRetry)opts.onRetry();else generateProblems();
+  };
+  box.appendChild(card);
+  card.scrollIntoView({behavior:isReduced()?"auto":"smooth",block:"center"});
+  return card;
 }
-
-const SHEET_ICON_CALC = `<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="27" fill="none" stroke="#000" stroke-width="2.4"/><path d="M15 2v26M2 15h26" stroke="#000" stroke-width="2"/><text x="8.2" y="12.8" font-size="10" text-anchor="middle" font-family="serif" font-weight="700">+</text><text x="21.8" y="12.8" font-size="10" text-anchor="middle" font-family="serif" font-weight="700">−</text><text x="8.2" y="25.8" font-size="10" text-anchor="middle" font-family="serif" font-weight="700">×</text><text x="21.8" y="25.8" font-size="10" text-anchor="middle" font-family="serif" font-weight="700">÷</text></svg>`;
-const SHEET_ICON_PEOPLE = `<svg width="42" height="30" viewBox="0 0 42 30" aria-hidden="true"><circle cx="10" cy="10" r="4.6" fill="#000"/><path d="M2.5 26c0-5 3.4-7.6 7.5-7.6s7.5 2.6 7.5 7.6z" fill="#000"/><circle cx="22" cy="12.5" r="3.8" fill="#000"/><path d="M15.5 26c.3-4 3-6 6.5-6s6.2 2 6.5 6z" fill="#000"/><rect x="29" y="1" width="12" height="12" fill="#000"/><text x="35" y="11.2" font-size="10" text-anchor="middle" fill="#fff" font-family="serif" font-weight="700">?</text></svg>`;
-
-function sheetHeadHtml() {
-return `<div class="ps-head">${SHEET_ICON_CALC}<div class="ps-title">計算力チェック</div>${SHEET_ICON_PEOPLE}</div>`;
-}
-
-function problemHtml(it, i) {
-return `<div class="ps-item"><div class="ps-line"><span class="ps-num">(${i + 1})</span><span class="ps-qtext">${escapeHtml(it.question)}</span></div>`
-+ (it.hint? `<div class="ps-hint">💡 ヒント：${escapeHtml(it.hint)}</div>`: "")
-+ `</div>`;
-}
-
-function answersFootHtml(pageItems, startIdx) {
-startIdx = startIdx || 0;
-const parts = pageItems.map((it, i) => `(${startIdx + i + 1}) ${escapeHtml(stripAnswerPrefix(it.answer))}`);
-return `<div class="ps-answers-foot">${parts.join("　")}</div>`;
-}
-
-function pageHtml(pageItems, startIdx) {
-startIdx = startIdx || 0;
-return sheetHeadHtml()
-+ `<div class="ps-items">` + pageItems.map((it, i) => problemHtml(it, startIdx + i)).join("") + `</div>`
-+ answersFootHtml(pageItems, startIdx);
-}
-
-// B5シート（182×257mm = 688×972px @96dpi）のレイアウト定数
-const SHEET_PAGE_H = 972, SHEET_PAD_V = 82, SHEET_HEAD_H = 70, SHEET_FOOT_H = 44, SHEET_MAX_PER_PAGE = 4;
-
-function paginateItems(measureHost, items) {
-const probe = document.createElement("div");
-probe.className = "pdf-page";
-probe.style.height = "auto";
-probe.innerHTML = sheetHeadHtml() + `<div class="ps-items"></div>`;
-measureHost.appendChild(probe);
-const itemsBox = probe.querySelector(".ps-items");
-const heights = items.map((it, i) => {
-const d = document.createElement("div");
-d.innerHTML = problemHtml(it, i);
-const el = d.firstElementChild;
-el.style.flex = "none";
-itemsBox.appendChild(el);
-const h = el.offsetHeight;
-el.remove();
-return h;
-});
-probe.remove();
-const areaH = SHEET_PAGE_H - SHEET_PAD_V - SHEET_HEAD_H - SHEET_FOOT_H;
-const pages = [];
-let cur = [], curH = 0;
-items.forEach((it, i) => {
-const h = heights[i];
-if (cur.length > 0 && (cur.length >= SHEET_MAX_PER_PAGE || curH + h > areaH)) {
-pages.push(cur); cur = []; curH = 0;
-}
-cur.push(it); curH += h;
-});
-if (cur.length) pages.push(cur);
-return pages;
-}
-
-function answerPageHtml(pageItems, startIdx) {
-const rows = pageItems.map((it, i) => `<div class="ps-ans-item"><div class="ps-line"><span class="ps-num">(${startIdx + i + 1})</span><span class="ps-qtext">答え：${escapeHtml(stripAnswerPrefix(it.answer))}</span></div>`
-+ (it.explanation ? `<div class="ps-exp">${escapeHtml(it.explanation)}</div>` : "")
-+ `</div>`).join("");
-return `<div class="ps-head"><div class="ps-title">解答・解説</div></div><div class="ps-items">${rows}</div>`;
-}
-function buildPageEls(host, items) {
-const pages = paginateItems(host, items);
-let qOffset = 0;
-const els = pages.map(pageItems => {
-const page = document.createElement("div");
-page.className = "pdf-page";
-page.innerHTML = pageHtml(pageItems, qOffset);
-qOffset += pageItems.length;
-host.appendChild(page);
-return page;
-});
-const ansCheck = document.getElementById("pdfIncludeAnswers");
-if (ansCheck && ansCheck.checked) {
-for (let i = 0; i < items.length; i += 2) {
-const page = document.createElement("div");
-page.className = "pdf-page";
-page.innerHTML = answerPageHtml(items.slice(i, i + 2), i);
-host.appendChild(page);
-els.push(page);
-}
-}
-return els;
-}
-
-function printViaBrowser(items) {
-const measureHost = document.getElementById("pdfSheet");
-measureHost.innerHTML = "";
-const pages = paginateItems(measureHost, items);
-measureHost.innerHTML = "";
-const host = document.getElementById("printSheet");
-host.innerHTML = "";
-let qOffset2 = 0;
-pages.forEach(pageItems => {
-const page = document.createElement("div");
-page.className = "pdf-page";
-page.innerHTML = pageHtml(pageItems, qOffset2);
-qOffset2 += pageItems.length;
-host.appendChild(page);
-});
-const ansCheck2 = document.getElementById("pdfIncludeAnswers");
-if (ansCheck2 && ansCheck2.checked) {
-for (let i = 0; i < items.length; i += 2) {
-const page = document.createElement("div");
-page.className = "pdf-page";
-page.innerHTML = answerPageHtml(items.slice(i, i + 2), i);
-host.appendChild(page);
-}
-}
-showToast("印刷画面が開きます。「PDFとして保存」を選んでください");
-setTimeout(() => window.print(), 150);
-}
-
-function showPdfLink(blob) {
-const url = URL.createObjectURL(blob);
-document.getElementById("pdfOpenLink").href = url;
-document.getElementById("pdfReady").hidden = false;
-showToast("PDFができました");
-}
-
-async function generatePdf(items) {
-const btn = document.getElementById("btnMakePdf");
-const origLabel = btn? btn.textContent: "";
-if (btn) { btn.disabled = true; btn.textContent = "PDFを作成中…";}
-const host = document.getElementById("pdfSheet");
-try {
-host.innerHTML = "";
-const pageEls = buildPageEls(host, items);
-const { jsPDF} = window.jspdf;
-const pdf = new jsPDF({ unit: "mm", format: [182, 257], orientation: "portrait"});
-for (let i = 0; i < pageEls.length; i++) {
-const canvas = await html2canvas(pageEls[i], { scale: 2, backgroundColor: "#ffffff", logging: false});
-if (i > 0) pdf.addPage([182, 257], "portrait");
-pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 182, 257);
-canvas.width = 0; canvas.height = 0;
-}
-const blob = pdf.output("blob");
-const file = new File([blob], "計算力チェック.pdf", { type: "application/pdf"});
-if (navigator.canShare && navigator.canShare({ files: [file]})) {
-try {
-await navigator.share({ files: [file], title: "計算力チェック"});
-showToast("PDFを共有しました");
-} catch (err) {
-if (!err || err.name!== "AbortError") showPdfLink(blob);
-}
-} else {
-showPdfLink(blob);
-}
-} catch (err) {
-console.error(err);
-showToast("PDFの作成に失敗したため、印刷方式で開きます");
-printViaBrowser(items);
-} finally {
-if (btn) { btn.textContent = origLabel;}
-host.innerHTML = "";
-updatePickCount();
-}
-}
-
-async function printSelectedProblems() {
-const items = collectSelectedItems();
-if (!items) {
-showToast("PDFに入れる問題が選択されていません");
-return;
-}
-if (window.html2canvas && window.jspdf) {
-await generatePdf(items);
-} else {
-printViaBrowser(items);
-}
-}
-
-    document.getElementById("pdfReadyClose")?.addEventListener("click", () => {
-    document.getElementById("pdfReady").hidden = true;
+/* 11問以上は本番で実績のある10問以下に分割して順に生成し、蓄積する。
+   分割時は生成済みのngTagを除外リストに足して、回をまたいだ重複を防ぐ。
+   途中で失敗したら作成済み分を表示し、残りだけ再試行できるようにする。 */
+const MAX_PER_REQUEST=10;
+async function generateProblems(snapshot){
+  if(generating)return;
+  const req=snapshot||{
+    type:state.type,
+    category:state.unitValue,
+    count:state.count,
+    customNote:reqInput.value.trim(),
+    extraNg:[],
+    keySlot:"GF"
+  };
+  generating=true;$("#genBtn").disabled=true;
+  $$(".error-card").forEach(el=>el.remove()); /* 古いエラーカードを積み上げない */
+  state.ng=loadNg();renderNg(true); /* 別タブで追加された除外も生成に反映する */
+  try{
+  acquireWakeLock();morphFromGen();setBgInert(true);
+  setKeyStatus(req.keySlot);
+  const chunks=[];
+  for(let n=req.count;n>0;n-=MAX_PER_REQUEST)chunks.push(Math.min(MAX_PER_REQUEST,n));
+  $("#genNote").innerHTML=req.count>MAX_PER_REQUEST
+    ?`<br>（${req.count}問は${chunks.length}回に分けて作ります。2〜4分ほどかかる場合があります）`
+    :(req.count>=10?"<br>（10問は1〜2分ほどかかる場合があります）":"<br>（1〜2分ほどかかる場合があります）");
+  startPhases();
+  const formatInstruction=FORMAT_INSTRUCTIONS[req.type]||"";
+  /* 計算問題モードでは、系統が「おまかせ」のままでも計算問題として出題させる（本番ロジック） */
+  let effectiveCategory=req.category;
+  if(req.type==="calculation"&&effectiveCategory.startsWith("おまかせ")){
+    effectiveCategory=CALC_CATEGORY_VALUE;
+  }
+  /* 形式の指示は GAS 側プロンプトに渡る customNote の先頭に結合して最優先で効かせる（本番ロジック） */
+  const effectiveCustomNote=[formatInstruction,req.customNote].filter(Boolean).join(" ");
+  const collected=[];
+  const seenTags=[...(req.extraNg||[])];
+  let keySlot=req.keySlot||"GF";
+  let failure=null;
+  for(let ci=0;ci<chunks.length;ci++){
+    const chunkCount=chunks[ci];
+    if(chunks.length>1&&ci>0){
+      setGenStatus(`${ci+1}/${chunks.length}回目を作成中…（${collected.length}問できました）`);
+    }
+    const ngList=[...new Set([...state.ng,...seenTags])];
+    const requestBody={
+      category:effectiveCategory,
+      count:chunkCount,
+      ngList,
+      customNote:effectiveCustomNote,
+      problemFormat:req.type,
+      formatInstruction
+    };
+    const callWithSlot=slot=>callGasWithRetry(
+      JSON.stringify({...requestBody,keySlot:slot}),
+      attempt=>setGenStatus(`混み合っているため再試行中...（${attempt}回目）`)
+    );
+    try{
+      let problems;
+      try{
+        problems=await callWithSlot(keySlot);
+      }catch(firstErr){
+        /* 上限のときだけ、もう一方の鍵で1回だけ試す（本番ロジック）。
+           分割生成では上限に達した鍵を以降の回でも使わないよう保持する */
+        if(!firstErr||firstErr.code!=="QUOTA"||keySlot==="MAIN")throw firstErr;
+        keySlot="MAIN";setKeyStatus("MAIN");
+        problems=await callWithSlot("MAIN");
+      }
+      if(!Array.isArray(problems)||problems.length===0){
+        throw new Error("問題データが返ってきませんでした");
+      }
+      const got=problems.slice(0,chunkCount).map(normalizeProblem);
+      collected.push(...got);
+      got.forEach(p=>{if(p.ngTag)seenTags.push(p.ngTag);});
+    }catch(err){
+      failure=err;
+      break;
+    }
+  }
+  if(failure){
+    const remaining=req.count-collected.length;
+    /* 部分成功・残り再試行・鍵切替後のいずれでも、再失敗時に残り問数と除外タグを失わない。
+       上限失敗時だけ鍵をGFに戻し、日付が変わった後の再試行でみほさんの鍵から使えるようにする */
+    const keepSnapshot=collected.length>0||Boolean(snapshot)||keySlot==="MAIN";
+    if(collected.length>0){
+      showResults(collected,req.count,{noScroll:true,toastText:`まず${collected.length}問できました`});
+    }
+    const errorCard=showErrorCard(failure.code==="QUOTA"?"quota":"error",{
+      detail:failure.message,
+      reason:failure.reason,
+      partialCount:collected.length,
+      remaining,
+      continuation:Boolean(snapshot),
+      onRetry:keepSnapshot
+        ?()=>generateProblems({...req,count:remaining,extraNg:seenTags,keySlot:failure.code==="QUOTA"?"GF":keySlot})
+        :null
     });
+    const retryBtn=errorCard.querySelector(".retry-btn");
+    if(retryBtn)setTimeout(()=>retryBtn.focus({preventScroll:true}),350);
+    return;
+  }
+  showResults(collected,req.count);
+  $("#genBtn").focus({preventScroll:true});
+  }finally{
+    stopPhases();
+    const ov=$("#overlay");
+    ov.classList.remove("show");ov.setAttribute("aria-hidden","true");ov.inert=true;
+    setBgInert(false);
+    generating=false;$("#genBtn").disabled=false;$("#genBtn").style.visibility="";releaseWakeLock();
+  }
+}
+$("#genBtn").onclick=()=>generateProblems();
 
-    document.getElementById("resultsContainer")?.addEventListener("change", (e) => {
-      if (e.target && e.target.classList && e.target.classList.contains("pdf-select")) updatePickCount();
+/* ---------- 結果（複数回生成は蓄積。本番同様） ---------- */
+let copyTarget=null;
+function cardTexts(card){
+  const t=s=>(card.querySelector(s).innerText||card.querySelector(s).textContent).trim();
+  return{title:t(".card-title"),q:t(".q"),hint:t(".ht"),hintOn:!card.querySelector(".hint-row").classList.contains("off"),
+         a:t(".a"),how:t(".how"),tag:card.dataset.tag};
+}
+function qText(c){return "【プラス1問】"+c.title+"\n"+c.q+(c.hintOn?"\n（ヒント："+c.hint+"）":"");}
+
+function showResults(problems,requestedCount,opts){
+  opts=opts||{};
+  const list=problems;
+  state.runSeq++;
+  $("#resHead").style.display="";document.querySelector(".pdf-bar").style.display="";
+  if(!opts.keepError)$$(".error-card").forEach(el=>el.remove());
+  const box=$("#cards");
+  const head=document.createElement("p");head.className="run-head";
+  head.textContent=state.runSeq+"回目の生成："+list.length+"問（タイトル・問題・ヒント・答え・解説はタップして編集できます）";
+  box.appendChild(head);
+  list.forEach((p,i)=>{
+    const card=document.createElement("article");
+    card.className="glass card picked";card.dataset.tag=p.ngTag;
+    card.innerHTML=`
+      <div class="card-top">
+        <span class="qnum">Q${++state.qSeq}</span><span class="badge"></span><span class="edit-mark" title="タップして編集できます"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+        <button type="button" class="pick" aria-label="PDFに入れる" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg>
+        </button>
+      </div>
+      <h3 class="card-title" contenteditable="true" aria-label="タイトル（編集可）"></h3>
+      <p class="q" contenteditable="true" aria-label="問題文（編集可）"></p>
+      <div class="hint-row">
+        <span class="hint-label"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1.1 2.1h-4.8c-.1-.9-.4-1.6-1.1-2.1A6 6 0 0 1 12 3Z"/></svg>ヒント</span>
+        <div class="ht" contenteditable="true" aria-label="ヒント（編集可）"></div>
+        <button type="button" class="switch hint-sw on" role="switch" aria-checked="true" aria-label="ヒントを付ける"></button>
+      </div>
+      <div class="ans"><div class="ans-in">
+        <p class="ans-label">答え</p>
+        <p class="a" contenteditable="true" aria-label="答え（編集可）"></p>
+        <p class="ans-label ans-label2">解き方・ひらめきのポイント</p>
+        <p class="how" contenteditable="true" aria-label="解説（編集可）"></p>
+      </div></div>
+      <button type="button" class="act primary adopt-btn">コピーして採用</button>
+      <div class="card-actions">
+        <button type="button" class="act ans-btn on" aria-expanded="true">解説を隠す</button>
+        <button type="button" class="act copy-btn">コピー</button>
+        <button type="button" class="act warn ng-btn" aria-pressed="false">次回から除外</button>
+      </div>`;
+    card.querySelector(".badge").textContent=p.category;
+    card.querySelector(".card-title").textContent=p.title;
+    card.querySelector(".q").textContent=p.question;
+    card.querySelector(".ht").textContent=p.hint;
+    card.querySelector(".a").textContent=p.answer;
+    card.querySelector(".how").textContent=p.explanation;
+    const pick=card.querySelector(".pick");
+    pick.onclick=()=>{
+      const on=card.classList.toggle("picked");
+      pick.setAttribute("aria-pressed",on);syncPick();
+    };
+    const hintSw=card.querySelector(".hint-sw"),hintRow=card.querySelector(".hint-row");
+    hintSw.onclick=()=>{
+      const on=hintSw.classList.toggle("on");
+      hintSw.setAttribute("aria-checked",on);
+      hintRow.classList.toggle("off",!on);
+      toast(on?"ヒントを付けます":"ヒントを付けません");
+    };
+    const ans=card.querySelector(".ans"),ansBtn=card.querySelector(".ans-btn");
+    ans.addEventListener("input",()=>{if(ansBtn.classList.contains("on"))ans.style.maxHeight=ans.scrollHeight+"px";});
+    ansBtn.onclick=()=>{
+      const open=ansBtn.classList.toggle("on");
+      ansBtn.textContent=open?"解説を隠す":"答え・解説";
+      ansBtn.setAttribute("aria-expanded",open);
+      ans.inert=!open;
+      ans.style.maxHeight=open?ans.scrollHeight+"px":"0";
+    };
+    card.querySelector(".adopt-btn").onclick=()=>adoptCopy(card);
+    card.querySelector(".copy-btn").onclick=()=>{
+      copyTarget=card;
+      const hintOn=!card.querySelector(".hint-row").classList.contains("off");
+      $("#adoptSmall").textContent=hintOn?"問題＋ヒントをコピーし、次回から同系統を除外":"問題をコピーし、次回から同系統を除外";
+      $("#qSmall").textContent=hintOn?"タイトル＋問題＋ヒント":"タイトル＋問題";
+      openSheet("#copySheet");
+    };
+    const ngBtn=card.querySelector(".ng-btn");
+    ngBtn.dataset.tag=p.ngTag;
+    if(!p.ngTag)ngBtn.style.display="none"; /* 除外タグがない問題は登録できない */
+    ngBtn.onclick=()=>{
+      if(state.ng.includes(p.ngTag)){
+        state.ng=state.ng.filter(t=>t!==p.ngTag);renderNg();
+        toast("「"+p.ngTag+"」の採用（除外登録）を解除しました");
+      }else{
+        /* 本番同様、PDF選択は外さない */
+        state.ng.push(p.ngTag);renderNg();
+        toast("「"+p.ngTag+"」を出題済みに登録しました",()=>{state.ng=state.ng.filter(t=>t!==p.ngTag);renderNg();});
+      }
+    };
+    box.appendChild(card);
+    /* 本番は答え・解説が最初から開いている */
+    requestAnimationFrame(()=>{
+      ans.style.maxHeight=ans.scrollHeight+"px";
+      if(isReduced())card.classList.add("in");else setTimeout(()=>card.classList.add("in"),Math.min(i,4)*50+20);
     });
+  });
+  $("#results").style.display="block";
+  renderNg();syncPick();
+  if(!opts.noScroll){
+    setTimeout(()=>(state.runSeq===1?$("#results"):head).scrollIntoView({behavior:isReduced()?"auto":"smooth",block:"start"}),120);
+  }
+  if(opts.toastText)toast(opts.toastText);
+  else if(requestedCount&&list.length<requestedCount)toast(`${list.length}問できました（指定の${requestedCount}問より少なめです）`,null,"warn");
+  else toast(`${list.length}問できました`);
+}
+/* コピーして採用（本番プライマリ動作。成功時のみ除外登録、空タグは登録しない） */
+async function adoptCopy(card){
+  const c=cardTexts(card),was=c.tag&&state.ng.includes(c.tag);
+  const ok=await copyText(qText(c),"問題"+(c.hintOn?"＋ヒント":"")+"をコピーし、出題済みに登録しました！",
+    was||!c.tag?null:()=>{state.ng=state.ng.filter(t=>t!==c.tag);renderNg();});
+  if(ok&&c.tag&&!was){state.ng.push(c.tag);renderNg();}
+}
+/* コピーシート（本番の4種） */
+let lastFocus=null;
+function setBgInert(on){
+  [document.querySelector("main"),document.querySelector(".dock"),$("#pdfReady")].forEach(el=>{if(el)el.inert=on;});
+}
+function openSheet(sel){
+  lastFocus=document.activeElement;
+  setBgInert(true);
+  const sh=$(sel);sh.inert=false;sh.classList.add("show");sh.setAttribute("aria-hidden","false");
+  if(sel==="#pdfSheet"){
+    const dlg=sh.querySelector(".pdf-prev");dlg.scrollTop=0;dlg.focus({preventScroll:true});
+  }else{
+    const first=sh.querySelector("button");if(first)first.focus();
+  }
+}
+function closeSheet(sel){
+  const sh=$(sel);sh.classList.remove("show");sh.setAttribute("aria-hidden","true");sh.inert=true;
+  setBgInert(false);
+  if(lastFocus&&lastFocus.isConnected)lastFocus.focus();
+  lastFocus=null;
+}
+$$("#copySheet [data-copy]").forEach(b=>b.onclick=()=>{
+  closeSheet("#copySheet");
+  if(!copyTarget||b.dataset.copy==="cancel")return;
+  const c=cardTexts(copyTarget),kind=b.dataset.copy;
+  if(kind==="adopt"){
+    adoptCopy(copyTarget);
+  }else if(kind==="q"){
+    copyText(qText(c),"問題"+(c.hintOn?"＋ヒント":"のみ")+"をコピーしました！");
+  }else if(kind==="a"){
+    copyText("【答え】"+c.a+"\n【解説】\n"+c.how,"答え＋解説をコピーしました！");
+  }else if(kind==="all"){
+    copyText(qText(c)+"\n\n【答え】"+c.a+"\n【解説】\n"+c.how,"問題から解説まで一括コピーしました！");
+  }
+});
+$("#copySheet").addEventListener("click",e=>{if(e.target.id==="copySheet")closeSheet("#copySheet");});
 
-    rebuildCategories(document.getElementById("problemFormat").value);
-    updateGenerateBtnLabel();
-    renderNgTags();
-  </script>
+function syncPick(){
+  const n=$$(".card.picked").length;
+  $("#pickInfo").textContent="選択中："+n+"問";
+  if(typeof pdfBusy!=="undefined"&&pdfBusy)return; /* PDF作成中はボタンの状態・文言を上書きしない */
+  $("#pdfBtn").disabled=n===0;
+  $("#pdfBtn").textContent=n?`PDFにする（${n}問）`:"PDFにする";
+}
+$("#pickAll").onclick=()=>{$$(".card").forEach(c=>{c.classList.add("picked");c.querySelector(".pick").setAttribute("aria-pressed","true");});syncPick();};
+$("#pickNone").onclick=()=>{$$(".card").forEach(c=>{c.classList.remove("picked");c.querySelector(".pick").setAttribute("aria-pressed","false");});syncPick();};
+$("#clearRes").onclick=()=>{
+  if(typeof pdfBusy!=="undefined"&&pdfBusy)return;
+  $("#results").style.display="none";$("#cards").innerHTML="";state.runSeq=0;state.qSeq=0;copyTarget=null;$("#pdfReady").hidden=true;syncPick();
+  window.scrollTo({top:0,behavior:isReduced()?"auto":"smooth"});toast("結果をすべて消しました");
+};
+function setAllAns(open){
+  $$(".card").forEach(c=>{
+    const ans=c.querySelector(".ans"),btn=c.querySelector(".ans-btn");
+    btn.classList.toggle("on",open);btn.textContent=open?"解説を隠す":"答え・解説";
+    btn.setAttribute("aria-expanded",open);ans.inert=!open;
+    ans.style.maxHeight=open?ans.scrollHeight+"px":"0";
+  });
+}
+$("#openAll").onclick=()=>setAllAns(true);
+$("#closeAll").onclick=()=>setAllAns(false);
+$("#ansSwitch").onclick=e=>{
+  const on=e.currentTarget.classList.toggle("on");
+  e.currentTarget.setAttribute("aria-checked",on);
+};
+/* PDF（本番移植: B5・逆さ答え・解答ページ・共有/保存・印刷フォールバック。
+   プレビューは本番のページ組み立てをそのまま縮小表示する） */
+function collectSelectedItems(){
+  return $$(".card.picked").map(card=>{
+    const c=cardTexts(card);
+    return{
+      title:c.title,
+      question:c.q,
+      hint:c.hintOn?c.hint:"",
+      answer:c.a,
+      explanation:c.how
+    };
+  });
+}
+function stripAnswerPrefix(a){
+  return String(a||"").replace(/^\s*(?:【答え】|答え\s*[:：]|解答\s*[:：])\s*/,"").trim();
+}
+const SHEET_ICON_CALC=`<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="27" fill="none" stroke="#000" stroke-width="2.4"/><path d="M15 2v26M2 15h26" stroke="#000" stroke-width="2"/><text x="8.2" y="12.8" font-size="10" text-anchor="middle" font-family="serif" font-weight="700">+</text><text x="21.8" y="12.8" font-size="10" text-anchor="middle" font-family="serif" font-weight="700">−</text><text x="8.2" y="25.8" font-size="10" text-anchor="middle" font-family="serif" font-weight="700">×</text><text x="21.8" y="25.8" font-size="10" text-anchor="middle" font-family="serif" font-weight="700">÷</text></svg>`;
+const SHEET_ICON_PEOPLE=`<svg width="42" height="30" viewBox="0 0 42 30" aria-hidden="true"><circle cx="10" cy="10" r="4.6" fill="#000"/><path d="M2.5 26c0-5 3.4-7.6 7.5-7.6s7.5 2.6 7.5 7.6z" fill="#000"/><circle cx="22" cy="12.5" r="3.8" fill="#000"/><path d="M15.5 26c.3-4 3-6 6.5-6s6.2 2 6.5 6z" fill="#000"/><rect x="29" y="1" width="12" height="12" fill="#000"/><text x="35" y="11.2" font-size="10" text-anchor="middle" fill="#fff" font-family="serif" font-weight="700">?</text></svg>`;
+function sheetHeadHtml(){
+  return `<div class="ps-head">${SHEET_ICON_CALC}<div class="ps-title">計算力チェック</div>${SHEET_ICON_PEOPLE}</div>`;
+}
+function problemHtml(it,i){
+  return `<div class="ps-item"><div class="ps-line"><span class="ps-num">(${i+1})</span><span class="ps-qtext">${escapeHtml(it.question)}</span></div>`
+    +(it.hint?`<div class="ps-hint">💡 ヒント：${escapeHtml(it.hint)}</div>`:"")
+    +`</div>`;
+}
+function answersFootHtml(pageItems,startIdx){
+  startIdx=startIdx||0;
+  const parts=pageItems.map((it,i)=>`(${startIdx+i+1}) ${escapeHtml(stripAnswerPrefix(it.answer))}`);
+  return `<div class="ps-answers-foot">${parts.join("　")}</div>`;
+}
+function pageHtml(pageItems,startIdx){
+  startIdx=startIdx||0;
+  return sheetHeadHtml()
+    +`<div class="ps-items">`+pageItems.map((it,i)=>problemHtml(it,startIdx+i)).join("")+`</div>`
+    +answersFootHtml(pageItems,startIdx);
+}
+/* B5シート（182×257mm = 688×972px @96dpi）のレイアウト定数（本番と同一） */
+const SHEET_PAGE_H=972,SHEET_PAD_V=82,SHEET_HEAD_H=70,SHEET_FOOT_H=44,SHEET_MAX_PER_PAGE=4;
+function paginateItems(measureHost,items){
+  const probe=document.createElement("div");
+  probe.className="pdf-page";
+  probe.style.height="auto";
+  probe.innerHTML=sheetHeadHtml()+`<div class="ps-items"></div>`;
+  measureHost.appendChild(probe);
+  const itemsBox=probe.querySelector(".ps-items");
+  const heights=items.map((it,i)=>{
+    const d=document.createElement("div");
+    d.innerHTML=problemHtml(it,i);
+    const el=d.firstElementChild;
+    el.style.flex="none";
+    itemsBox.appendChild(el);
+    const h=el.offsetHeight;
+    el.remove();
+    return h;
+  });
+  probe.remove();
+  const areaH=SHEET_PAGE_H-SHEET_PAD_V-SHEET_HEAD_H-SHEET_FOOT_H;
+  const pages=[];
+  let cur=[],curH=0;
+  items.forEach((it,i)=>{
+    const h=heights[i];
+    if(cur.length>0&&(cur.length>=SHEET_MAX_PER_PAGE||curH+h>areaH)){
+      pages.push(cur);cur=[];curH=0;
+    }
+    cur.push(it);curH+=h;
+  });
+  if(cur.length)pages.push(cur);
+  return pages;
+}
+function answerPageHtml(pageItems,startIdx){
+  const rows=pageItems.map((it,i)=>`<div class="ps-ans-item"><div class="ps-line"><span class="ps-num">(${startIdx+i+1})</span><span class="ps-qtext">答え：${escapeHtml(stripAnswerPrefix(it.answer))}</span></div>`
+    +(it.explanation?`<div class="ps-exp">${escapeHtml(it.explanation)}</div>`:"")
+    +`</div>`).join("");
+  return `<div class="ps-head"><div class="ps-title">解答・解説</div></div><div class="ps-items">${rows}</div>`;
+}
+function buildPageEls(host,items,includeAnswers){
+  const pages=paginateItems(host,items);
+  let qOffset=0;
+  const els=pages.map(pageItems=>{
+    const page=document.createElement("div");
+    page.className="pdf-page";
+    page.innerHTML=pageHtml(pageItems,qOffset);
+    qOffset+=pageItems.length;
+    host.appendChild(page);
+    return page;
+  });
+  if(includeAnswers){
+    for(let i=0;i<items.length;i+=2){
+      const page=document.createElement("div");
+      page.className="pdf-page";
+      page.innerHTML=answerPageHtml(items.slice(i,i+2),i);
+      host.appendChild(page);
+      els.push(page);
+    }
+  }
+  return els;
+}
+function printViaBrowser(items,includeAnswers){
+  const measureHost=$("#pdfRenderHost");
+  measureHost.innerHTML="";
+  const pages=paginateItems(measureHost,items);
+  measureHost.innerHTML="";
+  const host=$("#printSheet");
+  host.innerHTML="";
+  let qOffset=0;
+  pages.forEach(pageItems=>{
+    const page=document.createElement("div");
+    page.className="pdf-page";
+    page.innerHTML=pageHtml(pageItems,qOffset);
+    qOffset+=pageItems.length;
+    host.appendChild(page);
+  });
+  if(includeAnswers){
+    for(let i=0;i<items.length;i+=2){
+      const page=document.createElement("div");
+      page.className="pdf-page";
+      page.innerHTML=answerPageHtml(items.slice(i,i+2),i);
+      host.appendChild(page);
+    }
+  }
+  toast("印刷画面が開きます。「PDFとして保存」を選んでください");
+  setTimeout(()=>window.print(),150);
+}
+let lastPdfUrl=null;
+function showPdfLink(blob){
+  if(lastPdfUrl)URL.revokeObjectURL(lastPdfUrl);
+  lastPdfUrl=URL.createObjectURL(blob);
+  $("#pdfOpenLink").href=lastPdfUrl;
+  $("#pdfReady").hidden=false;
+  if($("#pdfSheet").classList.contains("show"))closeSheet("#pdfSheet");
+  /* バー自体が通知を兼ねるため、重なるトーストは出さない */
+}
+let pdfBusy=false;
+async function generatePdf(items,includeAnswers){
+  if(pdfBusy)return;
+  pdfBusy=true;
+  const btn=$("#pdfBtn"),makeBtn=$("#pdfMakeBtn"),closeBtn=$("#pdfClose");
+  btn.disabled=true;btn.textContent="PDFを作成中…";
+  if(makeBtn){makeBtn.disabled=true;makeBtn.textContent="PDFを作成中…";}
+  if(closeBtn)closeBtn.disabled=true;
+  const host=$("#pdfRenderHost");
+  try{
+    host.innerHTML="";
+    const pageEls=buildPageEls(host,items,includeAnswers);
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({unit:"mm",format:[182,257],orientation:"portrait"});
+    for(let i=0;i<pageEls.length;i++){
+      const canvas=await html2canvas(pageEls[i],{scale:2,backgroundColor:"#ffffff",logging:false});
+      if(i>0)pdf.addPage([182,257],"portrait");
+      pdf.addImage(canvas.toDataURL("image/jpeg",0.92),"JPEG",0,0,182,257);
+      canvas.width=0;canvas.height=0;
+    }
+    const blob=pdf.output("blob");
+    const file=new File([blob],"計算力チェック.pdf",{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{
+        await navigator.share({files:[file],title:"計算力チェック"});
+        if($("#pdfSheet").classList.contains("show"))closeSheet("#pdfSheet");
+        toast("PDFを共有しました");
+      }catch(err){
+        if(!err||err.name!=="AbortError")showPdfLink(blob);
+      }
+    }else{
+      showPdfLink(blob);
+    }
+  }catch(err){
+    console.error(err);
+    toast("PDFの作成に失敗したため、印刷方式で開きます",null,"warn");
+    printViaBrowser(items,includeAnswers);
+  }finally{
+    host.innerHTML="";
+    pdfBusy=false;
+    if(makeBtn){makeBtn.disabled=false;makeBtn.textContent="PDFを作成して共有・保存";}
+    if(closeBtn)closeBtn.disabled=false;
+    syncPick();
+  }
+}
+async function printSelectedProblems(){
+  if(pdfBusy)return;
+  const items=collectSelectedItems();
+  if(!items.length){
+    toast("PDFに入れる問題が選択されていません",null,"warn");
+    return;
+  }
+  const includeAnswers=$("#ansSwitch").classList.contains("on");
+  if(window.html2canvas&&window.jspdf){
+    await generatePdf(items,includeAnswers);
+  }else{
+    printViaBrowser(items,includeAnswers);
+  }
+}
+function fitPdfPreview(){
+  const pagesBox=$("#pdfPages");
+  if(!pagesBox||!pagesBox.clientWidth)return;
+  const z=Math.min(1,pagesBox.clientWidth/688);
+  $$("#pdfPages .pdf-page-wrap").forEach(wrap=>{
+    wrap.style.width=(688*z)+"px";
+    wrap.style.height=(972*z)+"px";
+    const page=wrap.querySelector(".pdf-page");
+    if(page)page.style.transform=`scale(${z})`;
+  });
+}
+$("#pdfBtn").onclick=()=>{
+  if(pdfBusy)return;
+  const items=collectSelectedItems();
+  if(!items.length){toast("PDFに入れる問題が選択されていません",null,"warn");return;}
+  const includeAnswers=$("#ansSwitch").classList.contains("on");
+  const host=$("#pdfRenderHost");
+  host.innerHTML="";
+  const els=buildPageEls(host,items,includeAnswers);
+  const pagesBox=$("#pdfPages");
+  pagesBox.innerHTML="";
+  els.forEach(el=>{
+    const wrap=document.createElement("div");
+    wrap.className="pdf-page-wrap";
+    wrap.appendChild(el);
+    pagesBox.appendChild(wrap);
+  });
+  host.innerHTML="";
+  $("#pdfPrevNote").textContent=`B5サイズ・${els.length}ページで作成します`+(includeAnswers?"（解答ページ入り）":"");
+  fitPdfPreview();
+  openSheet("#pdfSheet");
+  requestAnimationFrame(fitPdfPreview);
+};
+$("#pdfMakeBtn").onclick=()=>printSelectedProblems();
+$("#pdfReadyClose").addEventListener("click",()=>{
+  $("#pdfReady").hidden=true;
+});
+$("#pdfClose").onclick=()=>{if(pdfBusy)return;closeSheet("#pdfSheet");};
+$("#pdfSheet").addEventListener("click",e=>{if(e.target.id==="pdfSheet"&&!pdfBusy)$("#pdfClose").click();});
+
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  ["#copySheet","#pdfSheet"].forEach(sel=>{
+    if(sel==="#pdfSheet"&&typeof pdfBusy!=="undefined"&&pdfBusy)return;
+    if($(sel).classList.contains("show"))closeSheet(sel);
+  });
+});
+window.addEventListener("resize",()=>{
+  if($("#pdfSheet").classList.contains("show"))fitPdfPreview();
+  $$(".expand").forEach(refreshExpand);
+  $$(".card").forEach(c=>{const b=c.querySelector(".ans-btn"),a=c.querySelector(".ans");if(b.classList.contains("on"))a.style.maxHeight=a.scrollHeight+"px";});
+});
+$("#cards").addEventListener("paste",e=>{
+  if(!e.target.closest("[contenteditable]"))return;
+  e.preventDefault();
+  document.execCommand("insertText",false,(e.clipboardData||window.clipboardData).getData("text/plain"));
+});
+/* 初期表示では生成中オーバーレイを必ず閉じた状態にする */
+(()=>{const ov=$("#overlay");ov.classList.remove("show");ov.setAttribute("aria-hidden","true");ov.inert=true;generating=false;})();
+renderUnits();setCount(5);renderNg(true);syncReq();
+</script>
 </body>
 </html>
